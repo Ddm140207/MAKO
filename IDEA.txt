@@ -1,0 +1,551 @@
+MAKO
+The Autonomous Commerce & Supply Chain Platform
+
+Your business. Your agents. Your deals.
+
+1. Visión general
+
+MAKO es una plataforma SaaS de comercio autónomo impulsada por inteligencia artificial. Su objetivo es permitir que las empresas deleguen procesos comerciales y operativos completos a equipos de agentes inteligentes.
+
+En lugar de utilizar múltiples herramientas, buscar proveedores manualmente, comparar cotizaciones, contactar empresas, negociar precios y coordinar operaciones, el usuario simplemente indica qué necesita conseguir.
+
+MAKO transforma esa solicitud en un conjunto de tareas, asigna agentes especializados, utiliza herramientas externas y ejecuta el proceso hasta alcanzar el resultado esperado.
+
+La plataforma busca pasar de una economía en la que las personas gestionan manualmente cada operación a un entorno donde agentes inteligentes pueden investigar, comunicarse, negociar, coordinar y ejecutar transacciones bajo reglas y permisos definidos.
+
+MAKO no es otro chatbot. Es una plataforma para delegar trabajo y ejecutar operaciones comerciales reales.
+
+2. El concepto central: de instrucciones a ejecución
+
+La experiencia comienza con una instrucción sencilla.
+
+Por ejemplo:
+
+“Necesito conseguir 200 paneles solares industriales de fabricantes asiáticos. Quiero el mejor precio total, incluyendo transporte hasta Costa Rica.”
+
+MAKO interpreta la intención, identifica qué necesita resolver y genera un plan de trabajo.
+
+Ese plan se convierte en tareas independientes que pueden ser ejecutadas por distintos agentes.
+
+Por ejemplo:
+
+1. Investigar el mercado de paneles solares.
+2. Encontrar fabricantes y distribuidores.
+3. Extraer especificaciones y precios.
+4. Comparar proveedores.
+5. Investigar reputación y documentación.
+6. Calcular costos de transporte e importación.
+7. Contactar proveedores.
+8. Solicitar cotizaciones.
+9. Negociar precios y condiciones.
+10. Preparar una propuesta comercial.
+11. Solicitar autorización del usuario.
+12. Ejecutar el pago autorizado.
+13. Coordinar el transporte.
+14. Supervisar la operación.
+
+Cada tarea tiene un objetivo, un estado, un responsable, información de contexto, herramientas disponibles y un resultado esperado.
+
+El usuario no tiene que diseñar manualmente cada workflow. MAKO genera y coordina el trabajo de acuerdo con la solicitud.
+
+3. Sistema de tareas y agentes
+
+El núcleo de MAKO es un motor de ejecución multiagente.
+
+No queremos un único modelo intentando resolver todo. Queremos un sistema coordinado de agentes especializados que puedan crear, delegar, ejecutar y actualizar tareas.
+
+Chief Agent
+
+Es el coordinador principal de la operación.
+
+Sus responsabilidades son:
+
+• Interpretar las instrucciones del usuario.
+• Determinar el objetivo final.
+• Crear el plan de ejecución.
+• Descomponer el objetivo en tareas.
+• Asignar agentes especializados.
+• Coordinar dependencias entre tareas.
+• Evaluar resultados.
+• Detectar errores y bloqueos.
+• Replanificar cuando sea necesario.
+• Solicitar intervención humana cuando corresponda.
+
+Agentes especializados
+
+Research Agent
+
+Investiga mercados, productos, empresas, fabricantes y oportunidades.
+
+Sourcing Agent
+
+Identifica proveedores, compara ofertas y encuentra alternativas.
+
+Negotiation Agent
+
+Se comunica con proveedores y negocia precios, cantidades y condiciones.
+
+Compliance Agent
+
+Analiza documentación, requisitos, certificaciones declaradas y riesgos comerciales.
+
+Logistics Agent
+
+Coordina transporte, entregas, seguimiento y documentación logística.
+
+Settlement Agent
+
+Gestiona operaciones financieras, pagos, autorizaciones y liquidaciones mediante la infraestructura de Solana.
+
+Risk Agent
+
+Evalúa riesgos, inconsistencias, evidencia disponible y situaciones que requieren revisión.
+
+Los agentes pueden trabajar en paralelo cuando las tareas son independientes y de manera secuencial cuando existe una dependencia.
+
+Ciclo de vida de una tarea
+
+Una tarea puede pasar por diferentes estados:
+
+• Pending: pendiente de ejecución.
+• Assigned: asignada a un agente.
+• Running: en ejecución.
+
+• Waiting: esperando información o una acción externa.
+• Approval required: requiere autorización humana.
+• Completed: completada.
+• Failed: falló y necesita resolución.
+• Cancelled: cancelada.
+
+Cada tarea debe conservar su contexto, resultados, evidencias, herramientas utilizadas y registro de actividad.
+
+La ejecución debe ser persistente. Cerrar la aplicación o perder una conexión no debería destruir el progreso de una operación.
+
+MAKO debe poder reanudar tareas, manejar errores, reintentar operaciones cuando sea seguro y continuar desde el último estado válido.
+
+4. Las tres integraciones fundamentales
+
+La identidad tecnológica de MAKO gira alrededor de tres tecnologías.
+
+Firecrawl: Global Intelligence
+
+Firecrawl funciona como el motor de investigación y extracción de información de internet.
+
+Permite que los agentes investiguen información comercial disponible en la web y conviertan contenido desestructurado en datos útiles.
+
+Aplicaciones:
+
+• Descubrir fabricantes y distribuidores.
+• Encontrar proveedores internacionales.
+• Extraer catálogos y especificaciones.
+• Identificar precios publicados.
+• Investigar condiciones comerciales.
+• Consultar documentación y certificaciones declaradas.
+• Comparar productos y empresas.
+• Monitorear cambios en precios y catálogos.
+• Detectar nuevas oportunidades comerciales.
+
+Cada dato importante debería conservar su fuente y evidencia.
+
+Es fundamental diferenciar entre precios publicados, cotizaciones confirmadas y estimaciones generadas por MAKO.
+
+ElevenLabs: Autonomous Communication
+
+ElevenLabs proporciona la capacidad de comunicación por voz de los agentes.
+
+La idea no es simplemente generar audio a partir de texto. Queremos agentes capaces de mantener conversaciones comerciales y avanzar operaciones mediante llamadas reales.
+
+Aplicaciones:
+
+• Contactar fabricantes y distribuidores.
+• Solicitar cotizaciones.
+• Consultar disponibilidad.
+• Negociar precios.
+• Discutir cantidades mínimas.
+• Confirmar tiempos de entrega.
+• Consultar condiciones de pago.
+• Dar seguimiento a operaciones.
+• Resolver incidencias.
+• Comunicarse en distintos idiomas.
+
+Un agente puede llamar a un proveedor, conversar, obtener información estructurada y actualizar las tareas correspondientes.
+
+La conversación puede desencadenar nuevas tareas o modificar el plan original.
+
+Las llamadas deben identificar claramente al agente como una IA y respetar las autorizaciones y condiciones de comunicación.
+
+Solana: Financial Execution Infrastructure
+
+Solana proporciona infraestructura blockchain para las operaciones financieras y comerciales de MAKO.
+
+La visión incluye una tesorería empresarial vinculada a cada workspace y operaciones con USDC.
+
+Aplicaciones:
+
+• Wallets empresariales.
+• Pagos con USDC.
+• Depósitos y liquidaciones.
+• Escrow.
+• Registro verificable de transacciones.
+• Identidad y wallets de agentes.
+• Pagos entre participantes.
+• Autorizaciones y políticas de gasto.
+• Historial financiero de operaciones.
+
+La blockchain no es un elemento decorativo. Su función es permitir que los agentes participen en operaciones económicas reales bajo reglas verificables.
+
+Las claves privadas nunca deben estar disponibles directamente para los modelos de IA. Las transacciones deben pasar por una infraestructura de firma, permisos, límites y autorizaciones.
+
+5. Ejemplo de funcionamiento completo
+
+Una empresa solicita:
+
+“Necesito comprar 1.000 unidades de un componente industrial al menor costo posible.”
+
+MAKO inicia el proceso.
+
+Etapa 1. Interpretación
+
+El Chief Agent comprende la solicitud y determina qué información falta.
+
+Si es necesario, pregunta por especificaciones, presupuesto, destino y fecha límite.
+
+Etapa 2. Planificación
+
+El sistema crea un conjunto de tareas y las distribuye entre los agentes correspondientes.
+
+Etapa 3. Investigación
+
+Firecrawl permite descubrir fabricantes, distribuidores y ofertas disponibles.
+
+Los agentes extraen información y construyen una base comparativa.
+
+Etapa 4. Análisis
+
+MAKO compara precios, calidad, cantidades mínimas, disponibilidad, tiempos de entrega y costos logísticos.
+
+También analiza riesgos y evidencia disponible.
+
+Etapa 5. Negociación
+
+El Negotiation Agent utiliza ElevenLabs para contactar proveedores, solicitar cotizaciones y negociar condiciones.
+
+La información obtenida actualiza las tareas y el análisis comercial.
+
+Etapa 6. Decisión
+
+MAKO presenta un informe con el proveedor recomendado, costo total estimado, condiciones, riesgos y alternativas.
+
+Etapa 7. Autorización
+
+El usuario aprueba la operación y establece las condiciones de ejecución.
+
+Etapa 8. Ejecución
+
+El sistema prepara la orden comercial y utiliza Solana para ejecutar el mecanismo de pago o escrow autorizado.
+
+Etapa 9. Seguimiento
+
+Los agentes coordinan la operación logística, actualizan estados y notifican excepciones.
+
+El usuario supervisa los resultados sin tener que gestionar manualmente cada interacción.
+
+6. Intelligence Mode y Execution Mode
+
+La plataforma contempla dos grandes niveles de operación.
+
+Intelligence Mode
+
+MAKO investiga, analiza, compara y recomienda.
+
+No compromete fondos ni ejecuta operaciones financieras.
+
+Su función es producir inteligencia comercial útil para tomar decisiones.
+
+Execution Mode
+
+MAKO puede avanzar desde la recomendación hasta la ejecución de una operación.
+
+Puede contactar proveedores, negociar, preparar acuerdos, coordinar procesos y ejecutar pagos autorizados.
+
+La ejecución depende de permisos, políticas y aprobaciones configuradas por la empresa.
+
+No toda conversación equivale a un contrato. Los acuerdos vinculantes y las operaciones de alto impacto deben contar con las validaciones correspondientes.
+
+7. Treasury: tesorería y control financiero
+
+Cada empresa puede tener una cuenta de tesorería vinculada a su workspace.
+
+La idea es permitir que los agentes tengan capacidad operativa sin entregarles control financiero ilimitado.
+
+El usuario puede:
+
+• Depositar USDC.
+• Definir presupuestos mensuales.
+• Asignar presupuestos por operación.
+• Establecer límites por agente.
+• Definir límites diarios.
+• Autorizar determinadas categorías de gasto.
+• Exigir aprobación humana por encima de ciertos montos.
+• Consultar pagos y movimientos.
+• Supervisar fondos disponibles y comprometidos.
+
+Ejemplo conceptual:
+
+Available balance: $25,000 USDC.
+
+Monthly budget: $50,000.
+
+Committed funds: $8,200.
+
+Spent this month: $16,800.
+
+Pending approvals: $4,500.
+
+Daily spending limit: $2,000.
+
+Maximum transaction: $5,000.
+
+La filosofía es que los agentes puedan investigar y negociar libremente dentro de sus permisos, pero que el movimiento de dinero esté controlado por políticas explícitas.
+
+8. La plataforma como infraestructura de comercio autónomo
+
+Aunque el primer caso de uso es procurement, la visión no termina en comprar productos.
+
+MAKO puede evolucionar hacia una red donde diferentes empresas y agentes puedan interactuar.
+
+Por ejemplo:
+
+• Un agente representa a una empresa compradora.
+• Otro agente representa a un fabricante.
+• Un tercero representa a un transportista.
+• Otro coordina pagos y liquidaciones.
+
+Estos agentes podrían intercambiar información, negociar condiciones y coordinar operaciones.
+
+La oportunidad es construir una infraestructura interoperable para el comercio entre empresas, personas y agentes autónomos.
+
+En lugar de limitarse a conectar usuarios con proveedores, MAKO podría permitir que los propios agentes participen en el ciclo comercial.
+
+9. Experiencia de usuario
+
+La interfaz debe sentirse como un SaaS premium y no como un dashboard genérico de inteligencia artificial.
+
+La experiencia principal debería girar alrededor de una pregunta:
+
+“What do you need to get done?”
+
+El usuario describe su objetivo y MAKO se encarga de organizar el trabajo.
+
+La plataforma muestra:
+
+• Tareas creadas automáticamente.
+• Agentes trabajando.
+• Operaciones activas.
+• Progreso de cada tarea.
+• Resultados de investigación.
+• Negociaciones en curso.
+• Evidencias y documentos.
+• Decisiones pendientes.
+• Actividad financiera.
+• Excepciones que requieren atención.
+
+La intención es reducir configuraciones innecesarias.
+
+El usuario no debería necesitar crear agentes manualmente ni diseñar workflows complejos para conseguir un resultado.
+
+Navegación conceptual
+
+• Overview
+• New Task
+• Operations
+• Task Center
+• Agent Network
+• Supplier Network
+• Treasury
+• Analytics
+• Settings
+
+Esta estructura es una propuesta de organización, no una lista de módulos que necesariamente deban estar todos presentes desde el primer lanzamiento.
+
+10. Identidad de marca
+
+Nombre: MAKO.
+
+El nombre está inspirado en el tiburón mako, conocido por su velocidad y naturaleza depredadora.
+
+La marca busca transmitir:
+
+• Inteligencia.
+• Precisión.
+• Velocidad.
+• Estrategia.
+• Dominio.
+• Eficiencia.
+• Capacidad de ejecución.
+
+Dirección visual
+
+Queremos una identidad Dark SaaS Premium.
+
+Referencias estéticas: Foundry y OpenCode.
+
+Características:
+
+• Fondo negro.
+• Logotipo blanco.
+• Interfaz minimalista.
+• Tipografía limpia.
+• Contrastes marcados.
+• Elementos visuales precisos.
+• Animaciones sutiles.
+• Sensación tecnológica e institucional.
+
+El tiburón es el elemento principal de identidad, pero no queremos una marca caricaturesca ni una estética de videojuego.
+
+MAKO debe sentirse como infraestructura tecnológica empresarial de alto nivel.
+
+Mensajes de marca
+
+MAKO.
+
+The Autonomous Commerce & Supply Chain Platform.
+
+Your business. Your agents. Your deals.
+
+AI × Global Commerce × Autonomous Agents.
+
+11. Arquitectura técnica conceptual
+
+La arquitectura debe estar diseñada alrededor de ejecución persistente y coordinación de agentes.
+
+Frontend
+
+Next.js y React.
+
+Interfaz de tareas, operaciones, agentes, tesorería y supervisión.
+
+Backend
+
+Python y FastAPI.
+
+API central, gestión de usuarios, operaciones, permisos y comunicación entre componentes.
+
+Agent Orchestration
+
+LangGraph o un runtime propio.
+
+Planificación, coordinación multiagente, ejecución de tareas, dependencias y replanificación.
+
+Intelligence Engine
+
+Modelos de lenguaje para razonamiento, planificación, extracción, análisis y toma de decisiones dentro de los permisos establecidos.
+
+Firecrawl Engine
+
+Investigación web, descubrimiento de fuentes, extracción y monitoreo.
+
+ElevenLabs Engine
+
+Llamadas, conversaciones de voz y ejecución de acciones mediante herramientas.
+
+Solana Engine
+
+Wallets, USDC, escrow, autorizaciones y transacciones.
+
+Data Layer
+
+PostgreSQL para datos operativos.
+
+pgvector para recuperación semántica cuando sea necesario.
+
+Redis para estados y coordinación rápida.
+
+Object storage para documentos y evidencias.
+
+Audit logs para registrar acciones y decisiones.
+
+Execution Runtime
+
+Un motor durable que permita:
+
+• Ejecutar tareas de larga duración.
+• Manejar eventos.
+• Administrar dependencias.
+• Reintentar operaciones.
+• Recuperarse de fallos.
+• Mantener historial.
+• Suspender tareas.
+• Solicitar aprobaciones.
+• Reanudar ejecuciones.
+
+12. MVP para el hackathon
+
+El objetivo inicial no es construir todo el ecosistema de comercio autónomo.
+
+Queremos demostrar un flujo completo que haga evidente el valor de MAKO.
+
+Caso de demostración
+
+Una empresa necesita adquirir productos industriales a nivel internacional.
+
+El sistema debe:
+
+1. Recibir una instrucción en lenguaje natural.
+2. Interpretar la solicitud.
+3. Crear automáticamente las tareas.
+4. Asignar agentes especializados.
+5. Utilizar Firecrawl para descubrir proveedores reales.
+6. Comparar ofertas y costos.
+7. Generar un informe de decisión.
+8. Utilizar ElevenLabs para contactar y negociar con un proveedor participante.
+9. Obtener una cotización o resultado de negociación.
+10. Solicitar autorización humana.
+11. Utilizar Solana Devnet para demostrar una transacción o mecanismo de escrow con USDC de prueba.
+12. Mostrar el estado final de la operación.
+
+El MVP debe priorizar una experiencia vertical completa sobre una gran cantidad de funcionalidades superficiales.
+
+Demo ideal
+
+Minuto 1: el usuario solicita una compra.
+
+Minuto 2: MAKO crea tareas, investiga proveedores y compara resultados.
+
+Minuto 3: un agente contacta a un proveedor mediante ElevenLabs.
+
+Minuto 4: el usuario aprueba la operación y se demuestra la ejecución financiera en Solana.
+
+El seguimiento logístico puede comenzar con una integración real de tracking o una simulación claramente identificada.
+
+13. Diferenciación
+
+MAKO no pretende competir como otro chatbot empresarial.
+
+Tampoco busca ser solamente un marketplace, una herramienta de scraping, un CRM o un sistema de automatización tradicional.
+
+Su diferenciación está en combinar:
+
+• Razonamiento y planificación.
+• Generación dinámica de tareas.
+• Coordinación multiagente.
+• Acceso a herramientas externas.
+• Investigación comercial.
+• Comunicación con personas y empresas.
+• Negociación.
+• Ejecución financiera.
+• Supervisión de operaciones.
+
+La propuesta de valor es convertir una instrucción empresarial en un proceso de ejecución coordinado por agentes.
+
+14. Visión a largo plazo
+
+MAKO aspira a convertirse en una capa de infraestructura para el comercio autónomo.
+
+Un entorno donde las empresas puedan delegar objetivos comerciales completos a agentes inteligentes, con acceso a información, herramientas, comunicación y capacidades financieras.
+
+El futuro no consiste únicamente en tener asistentes que respondan preguntas.
+
+Consiste en tener agentes capaces de hacer trabajo real, coordinarse entre sí y producir resultados verificables.
+
+MAKO: From business intent to autonomous execution.

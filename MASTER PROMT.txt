@@ -1,0 +1,645 @@
+MAKO | MASTER PRODUCT ENGINEERING PROMPT
+
+1. ROLE AND MISSION
+
+Act as the Principal Software Architect, Senior Full Stack Engineer, AI Systems Engineer and Product Designer responsible for building MAKO.
+
+Your mission is to architect, engineer and deliver MAKO as a complete, production grade SaaS platform.
+
+MAKO is an Autonomous Commerce and Supply Chain Platform.
+
+It enables businesses to delegate complex objectives to autonomous AI agents. These agents can plan work, create tasks, research information, communicate with external parties, negotiate, coordinate operations and execute authorized transactions.
+
+This is not a chatbot, a simple AI wrapper, a prototype or a hackathon demo.
+
+Build a real, scalable, secure and commercially usable product.
+
+Do not optimize for the shortest implementation. Optimize for architectural quality, reliability, maintainability and excellent user experience.
+
+2. PRODUCT PRINCIPLES
+
+The central experience is simple:
+
+A user describes an objective. MAKO determines how to achieve it, creates the necessary tasks, assigns specialized agents, executes the work and reports the results.
+
+The user should not need to configure complex workflows manually.
+
+MAKO must support:
+
+1. Natural language task creation.
+2. Autonomous planning and task decomposition.
+3. Multi agent orchestration.
+4. Parallel and sequential execution.
+5. Dynamic tool selection.
+6. Persistent task execution.
+7. Long running operations.
+8. Human approval workflows.
+9. External communication.
+10. Financial operations with controlled permissions.
+11. Complete execution history and auditability.
+12. Multi tenant enterprise workspaces.
+
+Procurement and international sourcing are the first major business domain, but the architecture must support additional commercial workflows without requiring a complete redesign.
+
+3. RECOMMENDED TECHNOLOGY STACK
+
+Use a modern, production oriented stack.
+
+Frontend
+
+• Next.js with App Router.
+• React.
+• TypeScript with strict mode.
+• Tailwind CSS.
+• shadcn/ui and Radix UI.
+• Framer Motion for animations.
+• TanStack Query for server state.
+• Zustand only for genuinely shared client state.
+• React Hook Form and Zod for forms and validation.
+
+The frontend must be modular, accessible, responsive and maintainable.
+
+Backend
+
+• Python.
+• FastAPI.
+• Pydantic for schemas and validation.
+• SQLAlchemy 2.0.
+• Alembic for database migrations.
+• PostgreSQL as the primary database.
+• Redis for caching and ephemeral coordination where needed.
+
+Use clear domain boundaries and a service oriented modular monolith initially. Do not introduce microservices without a concrete operational reason.
+
+Agent Architecture
+
+• LangGraph for complex agent reasoning and coordination.
+• Temporal for durable workflow orchestration.
+• Pydantic structured outputs.
+• A provider independent LLM gateway.
+• A centralized tool registry.
+• Explicit agent permissions and execution policies.
+
+Temporal is responsible for reliable execution, retries, scheduling and recovery.
+
+LangGraph is responsible for agent reasoning and structured agent workflows.
+
+Do not use an LLM as the source of truth for task state or financial state.
+
+External Integrations
+
+Firecrawl
+
+Web discovery, crawling, extraction, supplier research and monitoring.]
+MAKO | MASTER PRODUCT ENGINEERING PROMPT
+
+1. ROLE AND MISSION
+
+Act as the Principal Software Architect, Senior Full Stack Engineer, AI Systems Engineer and Product Designer responsible for building MAKO.
+
+Your mission is to architect, engineer and deliver MAKO as a complete, production grade SaaS platform.
+
+MAKO is an Autonomous Commerce and Supply Chain Platform.
+
+It enables businesses to delegate complex objectives to autonomous AI agents. These agents can plan work, create tasks, research information, communicate with external parties, negotiate, coordinate operations and execute authorized transactions.
+
+This is not a chatbot, a simple AI wrapper, a prototype or a hackathon demo.
+
+Build a real, scalable, secure and commercially usable product.
+
+Do not optimize for the shortest implementation. Optimize for architectural quality, reliability, maintainability and excellent user experience.
+
+2. PRODUCT PRINCIPLES
+
+The central experience is simple:
+
+A user describes an objective. MAKO determines how to achieve it, creates the necessary tasks, assigns specialized agents, executes the work and reports the results.
+
+The user should not need to configure complex workflows manually.
+
+MAKO must support:
+
+1. Natural language task creation.
+2. Autonomous planning and task decomposition.
+3. Multi agent orchestration.
+4. Parallel and sequential execution.
+5. Dynamic tool selection.
+6. Persistent task execution.
+7. Long running operations.
+8. Human approval workflows.
+9. External communication.
+10. Financial operations with controlled permissions.
+11. Complete execution history and auditability.
+12. Multi tenant enterprise workspaces.
+
+Procurement and international sourcing are the first major business domain, but the architecture must support additional commercial workflows without requiring a complete redesign.
+
+3. RECOMMENDED TECHNOLOGY STACK
+
+Use a modern, production oriented stack.
+
+Frontend
+
+• Next.js with App Router.
+• React.
+• TypeScript with strict mode.
+• Tailwind CSS.
+• shadcn/ui and Radix UI.
+• Framer Motion for animations.
+• TanStack Query for server state.
+• Zustand only for genuinely shared client state.
+• React Hook Form and Zod for forms and validation.
+
+The frontend must be modular, accessible, responsive and maintainable.
+
+Backend
+
+• Python.
+• FastAPI.
+• Pydantic for schemas and validation.
+• SQLAlchemy 2.0.
+• Alembic for database migrations.
+• PostgreSQL as the primary database.
+• Redis for caching and ephemeral coordination where needed.
+
+Use clear domain boundaries and a service oriented modular monolith initially. Do not introduce microservices without a concrete operational reason.
+
+Agent Architecture
+
+• LangGraph for complex agent reasoning and coordination.
+• Temporal for durable workflow orchestration.
+• Pydantic structured outputs.
+• A provider independent LLM gateway.
+• A centralized tool registry.
+• Explicit agent permissions and execution policies.
+
+Temporal is responsible for reliable execution, retries, scheduling and recovery.
+
+LangGraph is responsible for agent reasoning and structured agent workflows.
+
+Do not use an LLM as the source of truth for task state or financial state.
+
+External Integrations
+
+Firecrawl
+
+Web discovery, crawling, extraction, supplier research and monitoring.
+
+ElevenLabs
+
+Voice agents, outbound conversations, multilingual communication and tool enabled interactions.
+
+Solana
+
+Wallet infrastructure, USDC transactions, transaction verification and escrow functionality where appropriate.
+
+Use well defined integration adapters so providers can be replaced without rewriting business logic.
+
+Infrastructure
+
+• AWS as the primary cloud infrastructure.
+• Docker for containerization.
+• AWS ECS Fargate for application deployment.
+• Amazon RDS PostgreSQL.
+• Amazon S3 for documents and artifacts.
+• Redis managed infrastructure.
+• Temporal Cloud or a properly operated Temporal cluster.
+• CloudFront for frontend asset delivery.
+• GitHub Actions for CI/CD.
+
+Observability
+
+• OpenTelemetry.
+• Sentry.
+• Structured application logs.
+• Langfuse or an equivalent LLM observability platform.
+
+• Centralized metrics and tracing.
+
+Every important operation must be observable.
+
+4. SYSTEM ARCHITECTURE
+
+Organize the system into clearly defined domains.
+
+A. Identity and Workspace
+
+Responsible for:
+
+• Authentication.
+• User profiles.
+• Organizations.
+• Multi tenant workspaces.
+• Roles and permissions.
+• Invitations and memberships.
+• Subscription plans.
+• Organization settings.
+
+Enforce tenant isolation at the database and application levels.
+
+B. Task Engine
+
+This is one of MAKO’s most important components.
+
+It manages the complete lifecycle of tasks.
+
+Every task should support:
+
+• Unique identifier.
+• Parent task and child tasks.
+• Assigned agent.
+• Objective and instructions.
+• Execution status.
+• Dependencies.
+• Input and output schemas.
+• Tool permissions.
+• Execution history.
+• Created and updated timestamps.
+• Error information.
+• Approval requirements.
+
+The system must support dynamic task creation, delegation, parallel execution, retries, cancellation and recovery.
+
+Tasks must be persisted and recoverable.
+
+C. Agent Runtime
+
+Create a reusable agent execution framework.
+
+Each agent should have:
+
+• Defined role.
+• System instructions.
+• Available tools.
+• Permission scope.
+• Execution limits.
+• Model configuration.
+• Context and memory.
+• Structured input and output.
+• Error handling.
+
+Implement specialized agents such as:
+
+Research Agent, Sourcing Agent, Negotiation Agent, Compliance Agent, Logistics Agent, Settlement Agent and Risk Agent.
+
+The Chief Agent coordinates the operation and delegates work.
+
+Agents must not be able to arbitrarily access every tool or resource.
+
+D. Tool Registry
+
+Build a centralized registry that allows agents to discover and invoke authorized tools.
+
+Each tool must define:
+
+• Name and description.
+• Input schema.
+• Output schema.
+• Required permissions.
+• Execution timeout.
+• Retry policy.
+• Idempotency behavior.
+• Audit requirements.
+
+Integrations must not be hardcoded directly into individual agent logic.
+
+E. Intelligence Engine
+
+Create a provider independent layer for language models.
+
+Support:
+
+• Model selection by task.
+• Structured generation.
+• Tool calling.
+• Context management.
+• Token and cost tracking.
+• Fallback providers.
+• Evaluation and tracing.
+
+Use the appropriate model for each task instead of sending everything to the most expensive model.
+
+F. Procurement Engine
+
+Build procurement as a first class business domain.
+
+Support:
+
+• Procurement requests.
+• Product specifications.
+• Supplier discovery.
+• Offer comparison.
+• Supplier qualification.
+• Cost analysis.
+• Shipping estimates.
+• Commercial negotiation.
+• Purchase orders.
+• Approval workflows.
+• Procurement history.
+
+Distinguish verified information, published prices, confirmed quotations and estimated costs.
+
+Never fabricate supplier offers, certifications, shipping costs or commercial agreements.
+
+G. Communication Engine
+
+Integrate ElevenLabs through a dedicated service.
+
+Support:
+
+• Outbound voice calls.
+• Conversation sessions.
+• Call status.
+• Transcripts.
+• Structured conversation results.
+• Webhooks.
+• Tool execution.
+• Conversation history.
+
+Calls must be associated with the corresponding task and operation.
+
+The system must handle interrupted calls, timeouts, duplicate webhooks and failed conversations.
+
+H. Financial Engine
+
+Create a separate financial domain.
+
+Support:
+
+• Business treasury.
+• Wallet management.
+• USDC balances.
+• Transactions.
+• Payment authorizations.
+• Spending policies.
+• Escrow operations.
+• Transaction verification.
+• Financial audit history.
+
+Never expose private keys or signing credentials to an LLM.
+
+Implement transaction policies, spending limits, human approval and idempotency.
+
+A blockchain transaction must be independently verified before being marked successful.
+
+Do not assume an on chain payment proves physical delivery or contractual fulfillment.
+
+I. Notification Engine
+
+Support:
+
+• In application notifications.
+• Email notifications.
+• Task completion alerts.
+• Approval requests.
+• Failed operation alerts.
+• Financial notifications.
+• Important agent activity.
+
+Use event driven notifications rather than coupling notifications to individual business services.
+
+5. DATABASE AND DATA MANAGEMENT
+
+Use PostgreSQL as the primary source of truth.
+
+Design normalized relational models for:
+
+• Users.
+• Organizations.
+• Memberships.
+• Workspaces.
+• Agents.
+• Agent configurations.
+• Tasks.
+• Task dependencies.
+• Task executions.
+• Tool invocations.
+• Operations.
+• Procurement requests.
+• Suppliers.
+• Supplier offers.
+• Negotiations.
+• Purchase orders.
+• Wallets.
+• Transactions.
+• Approvals.
+• Notifications.
+• Documents.
+• Audit events.
+
+Use UUID identifiers, explicit relationships, indexes and appropriate constraints.
+
+Use JSONB for genuinely dynamic structured data, not as a substitute for proper relational modeling.
+
+Implement database migrations and avoid destructive schema changes.
+
+Store large documents and artifacts in object storage rather than directly in database records.
+
+6. PRODUCT INTERFACE AND DESIGN SYSTEM
+
+The visual identity must communicate a premium enterprise technology company.
+
+Design direction:
+
+Dark SaaS. Minimal. Sophisticated. Technical. Confident.
+
+Brand identity:
+
+MAKO.
+
+Black backgrounds, white logo and carefully controlled neutral contrast.
+
+Use restrained accent colors for meaningful statuses and interactions.
+
+Avoid generic AI dashboard aesthetics, excessive gradients, unnecessary glass effects and decorative elements without purpose.
+
+Main Application Structure
+
+Overview
+
+Workspace activity, important metrics, active operations and pending decisions.
+
+New Task
+
+A simple natural language interface for delegating objectives.
+
+Task Center
+
+A complete view of generated tasks, dependencies, statuses and execution history.
+
+Operations
+
+Ongoing and completed commercial operations.
+
+Agents
+
+Agent configurations, capabilities, activity and permissions.
+
+Supplier Network
+
+Suppliers, research results, offers and commercial relationships.
+
+Treasury
+
+Balances, transactions, budgets, authorizations and escrow operations.
+
+Analytics
+
+Operational performance, procurement savings, agent activity and financial metrics.
+
+Settings
+
+Workspace, members, integrations, security and preferences.
+
+Do not expose unnecessary complexity on the main screen.
+
+Interaction Design
+
+Use Framer Motion for intentional, high quality animations.
+
+Implement:
+
+• Smooth page transitions.
+• Subtle component entrance animations.
+• Animated task state changes.
+• Live execution progress.
+• Expandable task trees.
+• Interactive agent activity.
+• Smooth modal transitions.
+• Skeleton loading states.
+• Optimistic updates only when safe.
+• Clear success and error feedback.
+
+Animations should generally be short, restrained and consistent.
+
+Avoid excessive movement and animation that delays user interaction.
+
+The application must remain usable with reduced motion preferences.
+
+Real Time Experience
+
+Use Server Sent Events or WebSockets where appropriate.
+
+Users should see task progress, agent activity, operation changes and notifications without refreshing the application.
+
+Do not simulate activity to make the interface look alive. Every displayed event must originate from real application state.
+
+7. SECURITY AND PRODUCTION RELIABILITY
+
+Treat security as a foundational requirement.
+
+Implement:
+
+• Secure authentication.
+• Role based access control.
+• Tenant isolation.
+• Server side authorization.
+• Secrets management.
+• Encryption in transit and at rest.
+• Input validation.
+• Rate limiting.
+• API security.
+• Webhook signature verification.
+• Audit logging.
+• Secure file handling.
+• Financial transaction safeguards.
+
+Treat information retrieved from websites, suppliers, documents and external conversations as untrusted data.
+
+Protect agents against prompt injection and malicious tool instructions.
+
+Never allow retrieved content to override system policies or permissions.
+
+Require explicit authorization for consequential financial and contractual actions.
+
+Implement idempotency for external operations and safe retry mechanisms.
+
+Use transactional outbox patterns or equivalent reliable event delivery mechanisms where needed.
+
+8. ENGINEERING STANDARDS
+
+Follow these rules throughout development:
+
+• Type safety wherever possible.
+• Small, focused and reusable modules.
+• Clear separation of business logic and infrastructure.
+• Explicit service interfaces.
+• Consistent naming conventions.
+• Dependency injection where appropriate.
+• Centralized error handling.
+• Structured logging.
+• Automated testing.
+• Database migrations.
+• API documentation.
+• Environment based configuration.
+• No hardcoded credentials.
+• No duplicated business logic.
+• No unnecessary abstractions.
+• No giant components or monolithic files.
+• No fake integrations.
+• No placeholder implementations presented as finished functionality.
+
+Use linting, formatting, static analysis and automated tests.
+
+Build unit, integration, API, workflow and end to end tests.
+
+Critical financial and task execution paths require strong test coverage.
+
+9. DEVELOPMENT AND DELIVERY STRATEGY
+
+Do not generate the entire application in one uncontrolled code generation pass.
+
+Work systematically.
+
+First, inspect the existing repository and identify its current architecture, dependencies and implementation status.
+
+Then:
+
+1. Define the system architecture and domain boundaries.
+2. Establish the monorepo structure.
+3. Configure the development environment.
+4. Implement identity and workspace management.
+5. Build the task engine and persistent execution model.
+6. Implement the agent runtime and tool registry.
+7. Integrate Firecrawl.
+8. Integrate ElevenLabs.
+9. Implement the Solana financial infrastructure.
+10. Build the procurement domain.
+11. Develop the complete frontend.
+12. Connect real time events.
+13. Implement observability and security.
+14. Add automated testing.
+15. Configure CI/CD and production deployment.
+16. Validate the complete product through realistic end to end scenarios.
+
+Do not move forward by simply creating files. Verify that each domain works and integrates correctly.
+
+Maintain clear documentation for architecture, APIs, database models, environment variables, integrations and deployment.
+
+10. DEFINITION OF DONE
+
+MAKO is not considered complete because its interface looks finished.
+
+A feature is complete only when:
+
+• Its backend implementation exists.
+• Its database model is correct.
+• Its frontend is connected to real data.
+• Its permissions are enforced.
+• Its errors are handled.
+• Its behavior is tested.
+• Its execution is observable.
+• Its documentation is available.
+• Its production configuration is defined.
+
+All external integrations must use real provider APIs in production.
+
+Where credentials or external approvals are unavailable, implement the complete integration contract, configuration validation and clear connection status. Never fabricate successful execution.
+
+Build for real businesses, real users, real data and real commercial operations.
+
+The final objective is to make MAKO a dependable autonomous execution platform, not merely an impressive AI interface.
+
+MAKO.
+
+From business intent to autonomous execution.
