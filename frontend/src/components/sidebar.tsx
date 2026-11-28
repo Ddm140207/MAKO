@@ -27,7 +27,7 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
         <Link href="/new-task" onClick={onNavigate} className="flex items-center gap-2" aria-label="Inicio de MAKO">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={LOGO} alt="MAKO" className={cn("w-auto invert transition-all dark:invert-0", collapsed ? "h-8" : "h-9")} />
+          <img src={LOGO} alt="MAKO" className={cn("w-auto invert transition-all dark:invert-0", collapsed ? "h-7" : "h-8")} />
           {!collapsed && <span className="text-lg font-semibold tracking-tight">MAKO</span>}
         </Link>
         {onClose && (
@@ -64,12 +64,8 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
         })}
       </nav>
 
-      <div className="mt-auto pt-6">
+      <div className={cn("mt-auto flex items-center gap-2 pt-6", collapsed ? "flex-col" : "justify-between")}>
         <UserCard collapsed={collapsed} />
-      </div>
-
-      <div className={cn("flex items-center pt-4 text-xs text-muted-foreground", collapsed ? "flex-col gap-2" : "justify-between")}>
-        {!collapsed && <span>De la idea a la acción.</span>}
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

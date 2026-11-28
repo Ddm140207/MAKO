@@ -8,7 +8,7 @@ import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { ArrowRight, Loader2, PhoneCall, Search, ShieldCheck } from "lucide-react";
-import { api, errorText, setToken } from "@/lib/api";
+import { api, errorText, setToken, API_BASE } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,11 +81,11 @@ function RotatingWord() {
     return () => clearInterval(t);
   }, [reduce]);
   return (
-    <span className="relative block h-[1.15em] overflow-hidden">
+    <span className="relative inline-block h-[1.15em] min-w-[16ch] overflow-hidden align-bottom">
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={ROTATING[i]}
-          className="text-shimmer absolute left-0 top-0 block whitespace-nowrap"
+          className="text-shimmer absolute left-0 top-0 inline-block whitespace-nowrap"
           initial={reduce ? false : { y: "100%", opacity: 0, filter: "blur(8px)" }}
           animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
           exit={reduce ? undefined : { y: "-100%", opacity: 0, filter: "blur(8px)" }}
@@ -161,6 +161,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [landingUrl, setLandingUrl] = useState("https://mako.it.com");
 
   const loginForm = useForm<LoginForm>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
   const registerForm = useForm<RegisterForm>({
@@ -170,6 +171,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (localStorage.getItem("mako_token")) router.replace("/new-task");
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLandingUrl("http://127.0.0.1:3001");
+    }
   }, [router]);
 
   async function authenticate(path: string, body: unknown, fallback: string) {
@@ -229,8 +234,10 @@ export default function LoginPage() {
 
         <div className="max-w-md space-y-8">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">
-            <RevealWords text="De la intención de negocio a" delay={0.2} />
-            <RotatingWord />
+            <RevealWords text="De la intención de negocio" delay={0.2} />{" "}
+            <span className="whitespace-nowrap">
+              a <RotatingWord />
+            </span>
           </h1>
           <ul className="space-y-5">
             {FEATURES.map(({ icon: Icon, title, text }, i) => (
@@ -265,7 +272,7 @@ export default function LoginPage() {
       </aside>
 
       {/* Form panel */}
-      <main className="relative flex items-center justify-center p-4 sm:p-6">
+      <main className="relative flex flex-col items-center justify-center gap-4 p-4 sm:p-6">
         <motion.div
           className="liquid-glass w-full max-w-md rounded-3xl p-5 sm:p-8"
           initial={reduce ? false : { opacity: 0, y: 32, scale: 0.97 }}
@@ -295,7 +302,7 @@ export default function LoginPage() {
             </motion.div>
           </AnimatePresence>
 
-          {GOOGLE_CLIENT_ID && (
+          {GOOGLE_CLIENT_ID ? (
             <>
               <motion.div
                 className="flex justify-center"
@@ -315,6 +322,26 @@ export default function LoginPage() {
                   />
                 </GoogleOAuthProvider>
               </motion.div>
+              <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+                <div className="h-px flex-1 bg-border" />
+                o con tu correo
+                <div className="h-px flex-1 bg-border" />
+              </div>
+            </>
+          ) : (
+            <>
+              <a
+                href={`${API_BASE}/api/v1/auth/google/login`}
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 text-sm font-medium hover:bg-muted"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continue with Google
+              </a>
               <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
                 <div className="h-px flex-1 bg-border" />
                 o con tu correo
@@ -387,6 +414,9 @@ export default function LoginPage() {
             </button>
           </p>
         </motion.div>
+        <a href={landingUrl} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground transition hover:bg-muted">
+          ← Regresar a {landingUrl.includes("localhost") || landingUrl.includes("127.0.0.1") ? "localhost:3001" : "mako.it.com"}
+        </a>
       </main>
     </div>
   );

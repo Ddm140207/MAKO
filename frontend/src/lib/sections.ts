@@ -1,4 +1,4 @@
-import { Building2, Home, ListChecks, Settings, Wallet, type LucideIcon } from "lucide-react";
+import { Bot, Building2, Home, ListChecks, Settings, Wallet, type LucideIcon } from "lucide-react";
 
 export type SectionTab = { href: string; label: string };
 export type Section = { key: string; label: string; hint: string; icon: LucideIcon; href: string; tabs: SectionTab[] };
@@ -6,13 +6,22 @@ export type Section = { key: string; label: string; hint: string; icon: LucideIc
 /** The whole app in 5 places. Every old screen is now a tab inside one of them. */
 export const SECTIONS: Section[] = [
   {
-    key: "home",
-    label: "Inicio",
-    hint: "Pídele algo a MAKO",
-    icon: Home,
+    key: "mako",
+    label: "Mako AI",
+    hint: "Chat con MAKO",
+    icon: Bot,
     href: "/new-task",
     tabs: [
       { href: "/new-task", label: "Nueva solicitud" },
+    ],
+  },
+  {
+    key: "home",
+    label: "Inicio",
+    hint: "Resumen del espacio",
+    icon: Home,
+    href: "/overview",
+    tabs: [
       { href: "/overview", label: "Resumen" },
     ],
   },
@@ -59,11 +68,7 @@ export const SECTIONS: Section[] = [
     href: "/settings",
     tabs: [
       { href: "/settings", label: "Cuenta" },
-      { href: "/integrations", label: "Conexiones" },
-      { href: "/agents", label: "Equipo de IA" },
       { href: "/audit", label: "Registro de actividad" },
-      { href: "/subscriptions", label: "Plan" },
-      { href: "/notifications", label: "Notificaciones" },
     ],
   },
 ];

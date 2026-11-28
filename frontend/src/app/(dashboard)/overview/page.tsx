@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Clock, ListChecks, Plug } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, ListChecks } from "lucide-react";
 import { api } from "@/lib/api";
 import LiveEvents from "@/components/live-events";
 import { usePendingApprovals } from "@/components/section-tabs";
@@ -10,19 +10,11 @@ import { CountUp, Sk, SkeletonRows, StatusPill } from "@/components/ui-kit";
 import { useMe } from "@/hooks/use-me";
 import type { Task, Operation } from "@/types";
 
-const CONNECTION_LABELS: Record<string, string> = {
-  firecrawl: "Búsqueda de proveedores",
-  elevenlabs: "Llamadas de voz",
-  solana: "Pagos (USDC)",
-  email: "Correo",
-};
-
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } } };
 
 export default function OverviewPage() {
   const ops = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
   const tasks = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data });
-  const integ = useQuery({ queryKey: ["integrations"], queryFn: async () => (await api.get("/api/v1/integrations/status")).data });
   const pending = usePendingApprovals();
   const { firstName } = useMe();
   const loading = ops.isLoading || tasks.isLoading;
@@ -31,8 +23,7 @@ export default function OverviewPage() {
   const opList: Operation[] = Array.isArray(ops.data) ? ops.data : [];
   const running = taskList.filter((t) => t.status === "running" || t.status === "pending").length;
   const done = taskList.filter((t) => t.status === "completed").length;
-  const connections = integ.data ? Object.entries(integ.data as Record<string, { configured?: boolean }>) : [];
-  const missing = connections.filter(([, v]) => !v?.configured).length;
+
 
   const stats = [
     { label: "En curso", value: running, icon: Clock },
@@ -80,37 +71,6 @@ export default function OverviewPage() {
           </motion.div>
         ))}
       </div>
-
-      <motion.div variants={item} className="liquid-glass rounded-2xl p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Plug className="h-4 w-4 text-muted-foreground" />
-            <h2 className="text-sm font-medium">Conexiones</h2>
-          </div>
-          {missing > 0 && (
-            <Link href="/integrations" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              {missing} por configurar
-            </Link>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {integ.isLoading && [0, 1, 2, 3].map((i) => <Sk key={i} className="h-7 w-36 rounded-full" />)}
-          {connections.map(([k, v]) => (
-            <span
-              key={k}
-              className={
-                v?.configured
-                  ? "flex items-center gap-2 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background"
-                  : "flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground"
-              }
-            >
-              <span className={v?.configured ? "h-1.5 w-1.5 rounded-full bg-background" : "h-1.5 w-1.5 rounded-full bg-muted-foreground/50"} />
-              {CONNECTION_LABELS[k] ?? k}
-              {v?.configured ? "" : " · sin configurar"}
-            </span>
-          ))}
-        </div>
-      </motion.div>
 
       <motion.div variants={item} className="liquid-glass rounded-2xl p-5">
         <h2 className="mb-4 text-sm font-medium">Últimos pedidos</h2>
