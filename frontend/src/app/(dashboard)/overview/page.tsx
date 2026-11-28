@@ -10,10 +10,10 @@ import { CountUp, StatusPill } from "@/components/ui-kit";
 import type { Task, Operation } from "@/types";
 
 const CONNECTION_LABELS: Record<string, string> = {
-  firecrawl: "Supplier search",
-  elevenlabs: "Voice calls",
-  solana: "Payments (USDC)",
-  email: "Email",
+  firecrawl: "Búsqueda de proveedores",
+  elevenlabs: "Llamadas de voz",
+  solana: "Pagos (USDC)",
+  email: "Correo",
 };
 
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } } };
@@ -32,16 +32,16 @@ export default function OverviewPage() {
   const missing = connections.filter(([, v]) => !v?.configured).length;
 
   const stats = [
-    { label: "In progress", value: running, icon: Clock },
-    { label: "Done", value: done, icon: CheckCircle2 },
-    { label: "Orders", value: opList.length, icon: ListChecks },
+    { label: "En curso", value: running, icon: Clock },
+    { label: "Listas", value: done, icon: CheckCircle2 },
+    { label: "Pedidos", value: opList.length, icon: ListChecks },
   ];
 
   return (
     <motion.div className="space-y-6" initial="hidden" animate="show" transition={{ staggerChildren: 0.08 }}>
       <motion.div variants={item}>
-        <h1 className="text-3xl font-semibold tracking-tight">Summary</h1>
-        <p className="text-muted-foreground">Everything MAKO is doing, in one place.</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Resumen</h1>
+        <p className="text-muted-foreground">Todo lo que hace MAKO, en un solo lugar.</p>
       </motion.div>
 
       {/* The one thing that needs a human */}
@@ -51,14 +51,14 @@ export default function OverviewPage() {
           className="liquid-glass group flex items-center justify-between gap-4 rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5"
         >
           <div>
-            <p className="text-sm text-muted-foreground">Waiting for you</p>
+            <p className="text-sm text-muted-foreground">Esperando tu respuesta</p>
             <p className="mt-1 text-xl font-semibold">
-              {pending > 0 ? `${pending} ${pending === 1 ? "decision needs" : "decisions need"} your OK` : "Nothing is waiting for you"}
+              {pending > 0 ? `${pending} ${pending === 1 ? "decisión espera" : "decisiones esperan"} tu aprobación` : "No hay nada pendiente por ahora"}
             </p>
           </div>
           {pending > 0 && (
             <span className="flex items-center gap-2 text-sm font-medium">
-              Review <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              Revisar <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>
           )}
         </Link>
@@ -82,11 +82,11 @@ export default function OverviewPage() {
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Plug className="h-4 w-4 text-muted-foreground" />
-            <h2 className="text-sm font-medium">Connections</h2>
+            <h2 className="text-sm font-medium">Conexiones</h2>
           </div>
           {missing > 0 && (
             <Link href="/integrations" className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              {missing} to set up
+              {missing} por configurar
             </Link>
           )}
         </div>
@@ -102,14 +102,14 @@ export default function OverviewPage() {
             >
               <span className={v?.configured ? "h-1.5 w-1.5 rounded-full bg-background" : "h-1.5 w-1.5 rounded-full bg-muted-foreground/50"} />
               {CONNECTION_LABELS[k] ?? k}
-              {v?.configured ? "" : " · not set up"}
+              {v?.configured ? "" : " · sin configurar"}
             </span>
           ))}
         </div>
       </motion.div>
 
       <motion.div variants={item} className="liquid-glass rounded-2xl p-5">
-        <h2 className="mb-4 text-sm font-medium">Latest orders</h2>
+        <h2 className="mb-4 text-sm font-medium">Últimos pedidos</h2>
         <div className="space-y-1">
           {opList.slice(0, 6).map((o) => (
             <div key={o.id} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm transition-colors hover:bg-foreground/5">
@@ -119,9 +119,9 @@ export default function OverviewPage() {
           ))}
           {opList.length === 0 && (
             <p className="py-2 text-sm text-muted-foreground">
-              No orders yet.{" "}
+              Aún no hay pedidos.{" "}
               <Link href="/new-task" className="font-medium text-foreground underline-offset-4 hover:underline">
-                Ask MAKO for something
+                Pídele algo a MAKO
               </Link>
             </p>
           )}

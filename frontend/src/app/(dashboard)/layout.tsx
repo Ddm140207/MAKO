@@ -20,7 +20,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             type="button"
             onClick={() => setHidden(false)}
             className="fixed left-4 top-4 z-50 rounded-md border border-border bg-card p-2 text-foreground shadow-sm hover:bg-accent"
-            aria-label="Show sidebar"
+            aria-label="Mostrar menú"
           >
             <PanelLeftOpen size={16} />
           </button>

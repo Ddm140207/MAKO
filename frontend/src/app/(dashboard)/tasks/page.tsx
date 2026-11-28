@@ -9,10 +9,10 @@ import { cn } from "@/lib/utils";
 import type { Task } from "@/types";
 
 const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "active", label: "In progress" },
-  { key: "done", label: "Done" },
-  { key: "problem", label: "Problems" },
+  { key: "all", label: "Todas" },
+  { key: "active", label: "En curso" },
+  { key: "done", label: "Listas" },
+  { key: "problem", label: "Con problemas" },
 ] as const;
 
 type Filter = (typeof FILTERS)[number]["key"];
@@ -36,7 +36,7 @@ export default function TasksPage() {
   return (
     <Stagger className="space-y-6">
       <Item>
-        <PageHeader title="Tasks" subtitle="The steps MAKO is working on, one by one." />
+        <PageHeader title="Tareas" subtitle="Los pasos en los que MAKO está trabajando, uno por uno." />
       </Item>
 
       <Item className="flex flex-wrap gap-2">
@@ -55,7 +55,7 @@ export default function TasksPage() {
 
       {shown.length === 0 ? (
         <Item>
-          <EmptyState icon={ListChecks} title={tasks.length ? "Nothing here" : "No tasks yet"} text={tasks.length ? "Try another filter." : "Ask MAKO for something and its steps will show up here."} href={tasks.length ? undefined : "/new-task"} cta="Make a request" />
+          <EmptyState icon={ListChecks} title={tasks.length ? "No hay nada aquí" : "Aún no hay tareas"} text={tasks.length ? "Prueba con otro filtro." : "Pídele algo a MAKO y sus pasos aparecerán aquí."} href={tasks.length ? undefined : "/new-task"} cta="Hacer una solicitud" />
         </Item>
       ) : (
         <Item className="liquid-glass divide-y divide-border overflow-hidden rounded-2xl">
@@ -69,12 +69,12 @@ export default function TasksPage() {
               <div className="flex gap-2">
                 {(t.status === "failed" || t.status === "cancelled") && (
                   <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => retry.mutate(t.id)}>
-                    <RotateCcw className="h-3.5 w-3.5" /> Try again
+                    <RotateCcw className="h-3.5 w-3.5" /> Reintentar
                   </Button>
                 )}
                 {!["completed", "cancelled", "failed"].includes(t.status) && (
                   <Button size="sm" variant="ghost" className="gap-1.5 text-muted-foreground" onClick={() => cancel.mutate(t.id)}>
-                    <X className="h-3.5 w-3.5" /> Stop
+                    <X className="h-3.5 w-3.5" /> Detener
                   </Button>
                 )}
               </div>

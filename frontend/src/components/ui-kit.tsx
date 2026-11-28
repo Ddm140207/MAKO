@@ -39,22 +39,22 @@ export function Panel({ title, hint, action, children, className }: { title?: st
 }
 
 const STATUS: Record<string, { label: string; tone: "ok" | "warn" | "bad" | "idle" | "live" }> = {
-  pending: { label: "Waiting", tone: "idle" },
-  queued: { label: "Waiting", tone: "idle" },
-  running: { label: "Working", tone: "live" },
-  in_progress: { label: "Working", tone: "live" },
-  planning: { label: "Planning", tone: "live" },
-  completed: { label: "Done", tone: "ok" },
-  done: { label: "Done", tone: "ok" },
-  approved: { label: "Approved", tone: "ok" },
-  verified: { label: "Verified", tone: "ok" },
-  funded: { label: "Held", tone: "warn" },
-  submitted: { label: "Sent", tone: "live" },
-  released: { label: "Released", tone: "ok" },
-  approval_required: { label: "Needs your OK", tone: "warn" },
-  failed: { label: "Failed", tone: "bad" },
-  rejected: { label: "Rejected", tone: "bad" },
-  cancelled: { label: "Cancelled", tone: "idle" },
+  pending: { label: "En espera", tone: "idle" },
+  queued: { label: "En espera", tone: "idle" },
+  running: { label: "Trabajando", tone: "live" },
+  in_progress: { label: "Trabajando", tone: "live" },
+  planning: { label: "Planeando", tone: "live" },
+  completed: { label: "Listo", tone: "ok" },
+  done: { label: "Listo", tone: "ok" },
+  approved: { label: "Aprobado", tone: "ok" },
+  verified: { label: "Verificado", tone: "ok" },
+  funded: { label: "Retenido", tone: "warn" },
+  submitted: { label: "Enviado", tone: "live" },
+  released: { label: "Liberado", tone: "ok" },
+  approval_required: { label: "Por aprobar", tone: "warn" },
+  failed: { label: "Falló", tone: "bad" },
+  rejected: { label: "Rechazado", tone: "bad" },
+  cancelled: { label: "Cancelado", tone: "idle" },
 };
 
 const TONE: Record<string, string> = {
@@ -134,14 +134,26 @@ export function shortAddress(a: string) {
 export function timeAgo(iso?: string) {
   if (!iso) return "";
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return `${Math.floor(s / 86400)} d ago`;
+  if (s < 60) return "justo ahora";
+  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  return `hace ${Math.floor(s / 86400)} d`;
 }
 
-/** Friendly agent name from the backend role ("sourcing" -> "Sourcing agent"). */
+/** Nombre legible del agente a partir del rol del backend. */
+const AGENTS: Record<string, string> = {
+  chief: "Agente principal",
+  research: "Agente de investigación",
+  sourcing: "Agente de abastecimiento",
+  negotiation: "Agente de negociación",
+  compliance: "Agente de cumplimiento",
+  logistics: "Agente de logística",
+  settlement: "Agente de pagos",
+  risk: "Agente de riesgos",
+};
+
 export function agentName(a?: string | null) {
   if (!a) return "MAKO";
-  return a.toLowerCase().includes("agent") ? a : `${a.charAt(0).toUpperCase()}${a.slice(1)} agent`;
+  const key = Object.keys(AGENTS).find((k) => a.toLowerCase().includes(k));
+  return key ? AGENTS[key] : a;
 }

@@ -29,17 +29,17 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
   return (
     <aside className={cn("flex shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200", collapsed ? "w-[72px] p-3" : "w-60 p-4")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
-        <Link href="/new-task" className="flex items-center gap-2" aria-label="MAKO home">
+        <Link href="/new-task" className="flex items-center gap-2" aria-label="Inicio de MAKO">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={LOGO} alt="MAKO" className={cn("h-9 w-auto invert dark:invert-0", collapsed && "h-8")} />
           {!collapsed && <span className="text-lg font-semibold tracking-tight">MAKO</span>}
         </Link>
         {!collapsed && (
           <div className="flex items-center gap-1">
-            <button type="button" onClick={onToggleCollapsed} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Collapse sidebar">
+            <button type="button" onClick={onToggleCollapsed} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Contraer menú">
               <PanelLeftClose size={15} />
             </button>
-            <button type="button" onClick={onHide} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Hide sidebar">
+            <button type="button" onClick={onHide} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Ocultar menú">
               <EyeOff size={15} />
             </button>
           </div>
@@ -47,7 +47,7 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
       </div>
 
       {collapsed && (
-        <button type="button" onClick={onToggleCollapsed} className="mx-auto mt-4 block rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Expand sidebar">
+        <button type="button" onClick={onToggleCollapsed} className="mx-auto mt-4 block rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Expandir menú">
           <PanelLeftOpen size={15} />
         </button>
       )}
@@ -84,12 +84,12 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
       </nav>
 
       <div className={cn("mt-auto flex items-center pt-6 text-xs text-muted-foreground", collapsed ? "flex-col gap-2" : "justify-between")}>
-        {!collapsed && <span>From intent to execution.</span>}
+        {!collapsed && <span>De la idea a la acción.</span>}
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           className="rounded-md border border-border p-2 text-foreground hover:bg-accent"
-          aria-label="Toggle theme"
+          aria-label="Cambiar tema"
         >
           {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </button>

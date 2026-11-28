@@ -12,11 +12,11 @@ export default function OperationsPage() {
   return (
     <Stagger className="space-y-6">
       <Item>
-        <PageHeader title="Orders" subtitle="Each request you made, from start to finish." />
+        <PageHeader title="Pedidos" subtitle="Cada solicitud que hiciste, de principio a fin." />
       </Item>
       {ops.length === 0 ? (
         <Item>
-          <EmptyState icon={Briefcase} title="No orders yet" text="When you ask MAKO for something, it shows up here." href="/new-task" cta="Make a request" />
+          <EmptyState icon={Briefcase} title="Aún no hay pedidos" text="Cuando le pidas algo a MAKO, aparecerá aquí." href="/new-task" cta="Hacer una solicitud" />
         </Item>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">

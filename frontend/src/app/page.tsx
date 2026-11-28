@@ -8,7 +8,7 @@ import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { ArrowRight, Loader2, PhoneCall, Search, ShieldCheck } from "lucide-react";
-import { api, setToken } from "@/lib/api";
+import { api, errorText, setToken } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,27 +19,27 @@ const LOGO = "/app/assets/mako-logo.png";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const loginSchema = z.object({
-  email: z.string().email("Enter a valid email"),
-  password: z.string().min(1, "Enter your password"),
+  email: z.string().email("Escribe un correo válido"),
+  password: z.string().min(1, "Escribe tu contraseña"),
 });
 
 const registerSchema = z.object({
-  full_name: z.string().min(1, "Enter your name"),
-  organization_name: z.string().min(1, "Enter your company name"),
-  email: z.string().email("Enter a valid email"),
-  password: z.string().min(8, "At least 8 characters"),
+  full_name: z.string().min(1, "Escribe tu nombre"),
+  organization_name: z.string().min(1, "Escribe el nombre de tu empresa"),
+  email: z.string().email("Escribe un correo válido"),
+  password: z.string().min(8, "Mínimo 8 caracteres"),
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
 type RegisterForm = z.infer<typeof registerSchema>;
 
 const FEATURES = [
-  { icon: Search, title: "Find suppliers", text: "Agents research and compare offers across the web." },
-  { icon: PhoneCall, title: "Negotiate by voice", text: "AI calls suppliers and brings back the best terms." },
-  { icon: ShieldCheck, title: "Pay with approval", text: "USDC payments on Solana, only after you approve." },
+  { icon: Search, title: "Encuentra proveedores", text: "Los agentes investigan y comparan ofertas en toda la web." },
+  { icon: PhoneCall, title: "Negocia por voz", text: "La IA llama a los proveedores y te trae las mejores condiciones." },
+  { icon: ShieldCheck, title: "Paga con tu aprobación", text: "Pagos en USDC sobre Solana, solo cuando tú los apruebas." },
 ];
 
-const ROTATING = ["execution.", "sourcing.", "negotiation.", "settlement."];
+const ROTATING = ["la ejecución.", "la negociación.", "la compra.", "el pago."];
 
 /** Words that slide up one by one. */
 function RevealWords({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
@@ -170,16 +170,15 @@ export default function LoginPage() {
       setToken(data.access_token);
       router.replace("/new-task");
     } catch (err: unknown) {
-      const e = err as { response?: { data?: { detail?: string } } };
-      setError(typeof e?.response?.data?.detail === "string" ? e.response.data.detail : fallback);
+      setError(errorText(err, fallback));
       setLoading(false);
     }
   }
 
-  const submitLogin = (v: LoginForm) => authenticate("/api/v1/auth/login", v, "Could not sign in");
-  const submitRegister = (v: RegisterForm) => authenticate("/api/v1/auth/register", v, "Could not create the account");
+  const submitLogin = (v: LoginForm) => authenticate("/api/v1/auth/login", v, "No pudimos iniciar sesión. Revisa tus datos.");
+  const submitRegister = (v: RegisterForm) => authenticate("/api/v1/auth/register", v, "No pudimos crear la cuenta. Inténtalo de nuevo.");
   const submitGoogle = (credential?: string) => {
-    if (credential) authenticate("/api/v1/auth/google", { credential }, "Google sign-in failed");
+    if (credential) authenticate("/api/v1/auth/google", { credential }, "No pudimos entrar con Google. Inténtalo de nuevo.");
   };
 
   function switchMode(next: "login" | "register") {
@@ -220,7 +219,7 @@ export default function LoginPage() {
 
         <div className="max-w-md space-y-8">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">
-            <RevealWords text="From business intent to autonomous" delay={0.2} />
+            <RevealWords text="De la intención de negocio a" delay={0.2} />
             <RotatingWord />
           </h1>
           <ul className="space-y-5">
@@ -251,7 +250,7 @@ export default function LoginPage() {
           animate={{ opacity: 1 }}
           transition={{ delay: 1.6, duration: 0.8 }}
         >
-          The Autonomous Commerce &amp; Supply Chain Platform
+          La plataforma autónoma de comercio y cadena de suministro
         </motion.p>
       </aside>
 
@@ -278,10 +277,10 @@ export default function LoginPage() {
               className="mb-6"
             >
               <h2 className="text-2xl font-semibold tracking-tight">
-                {mode === "login" ? "Welcome back" : "Create your account"}
+                {mode === "login" ? "Te damos la bienvenida" : "Crea tu cuenta"}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                {mode === "login" ? "Sign in to manage your supply chain." : "Start in a minute. No credit card needed."}
+                {mode === "login" ? "Inicia sesión para manejar tu cadena de suministro." : "Empieza en un minuto. No necesitas tarjeta."}
               </p>
             </motion.div>
           </AnimatePresence>
@@ -297,7 +296,7 @@ export default function LoginPage() {
                 <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
                   <GoogleLogin
                     onSuccess={(r) => submitGoogle(r.credential)}
-                    onError={() => setError("Google sign-in failed")}
+                    onError={() => setError("No pudimos entrar con Google. Inténtalo de nuevo.")}
                     theme={resolvedTheme === "light" ? "outline" : "filled_black"}
                     shape="pill"
                     size="large"
@@ -308,7 +307,7 @@ export default function LoginPage() {
               </motion.div>
               <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
                 <div className="h-px flex-1 bg-border" />
-                or with email
+                o con tu correo
                 <div className="h-px flex-1 bg-border" />
               </div>
             </>
@@ -326,14 +325,14 @@ export default function LoginPage() {
                 exit={reduce ? undefined : { opacity: 0, x: 16 }}
                 transition={{ duration: 0.25, ease: EASE }}
               >
-                <Field label="Email" error={loginForm.formState.errors.email?.message}>
-                  <Input type="email" autoComplete="email" placeholder="you@company.com" className={inputCls} {...loginForm.register("email")} />
+                <Field label="Correo" error={loginForm.formState.errors.email?.message}>
+                  <Input type="email" autoComplete="email" placeholder="tu@empresa.com" className={inputCls} {...loginForm.register("email")} />
                 </Field>
-                <Field label="Password" error={loginForm.formState.errors.password?.message}>
-                  <Input type="password" autoComplete="current-password" placeholder="Your password" className={inputCls} {...loginForm.register("password")} />
+                <Field label="Contraseña" error={loginForm.formState.errors.password?.message}>
+                  <Input type="password" autoComplete="current-password" placeholder="Tu contraseña" className={inputCls} {...loginForm.register("password")} />
                 </Field>
                 <ErrorBox message={error} />
-                <SubmitButton loading={loading}>Sign in</SubmitButton>
+                <SubmitButton loading={loading}>Iniciar sesión</SubmitButton>
               </motion.form>
             ) : (
               <motion.form
@@ -347,33 +346,33 @@ export default function LoginPage() {
                 transition={{ duration: 0.25, ease: EASE }}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Full name" error={registerForm.formState.errors.full_name?.message}>
+                  <Field label="Nombre completo" error={registerForm.formState.errors.full_name?.message}>
                     <Input autoComplete="name" placeholder="Ana Rojas" className={inputCls} {...registerForm.register("full_name")} />
                   </Field>
-                  <Field label="Company" error={registerForm.formState.errors.organization_name?.message}>
-                    <Input autoComplete="organization" placeholder="Acme Corp" className={inputCls} {...registerForm.register("organization_name")} />
+                  <Field label="Empresa" error={registerForm.formState.errors.organization_name?.message}>
+                    <Input autoComplete="organization" placeholder="Mi Empresa S.A." className={inputCls} {...registerForm.register("organization_name")} />
                   </Field>
                 </div>
-                <Field label="Email" error={registerForm.formState.errors.email?.message}>
-                  <Input type="email" autoComplete="email" placeholder="you@company.com" className={inputCls} {...registerForm.register("email")} />
+                <Field label="Correo" error={registerForm.formState.errors.email?.message}>
+                  <Input type="email" autoComplete="email" placeholder="tu@empresa.com" className={inputCls} {...registerForm.register("email")} />
                 </Field>
-                <Field label="Password" error={registerForm.formState.errors.password?.message}>
-                  <Input type="password" autoComplete="new-password" placeholder="At least 8 characters" className={inputCls} {...registerForm.register("password")} />
+                <Field label="Contraseña" error={registerForm.formState.errors.password?.message}>
+                  <Input type="password" autoComplete="new-password" placeholder="Mínimo 8 caracteres" className={inputCls} {...registerForm.register("password")} />
                 </Field>
                 <ErrorBox message={error} />
-                <SubmitButton loading={loading}>Create account</SubmitButton>
+                <SubmitButton loading={loading}>Crear cuenta</SubmitButton>
               </motion.form>
             )}
           </AnimatePresence>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            {mode === "login" ? "New to MAKO?" : "Already have an account?"}{" "}
+            {mode === "login" ? "¿Eres nuevo en MAKO?" : "¿Ya tienes cuenta?"}{" "}
             <button
               type="button"
               className="group relative font-medium text-foreground"
               onClick={() => switchMode(mode === "login" ? "register" : "login")}
             >
-              {mode === "login" ? "Create an account" : "Sign in"}
+              {mode === "login" ? "Crea una cuenta" : "Inicia sesión"}
               <span className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-foreground transition-transform duration-300 group-hover:scale-x-100" />
             </button>
           </p>

@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { EmptyState, Item, PageHeader, Panel, Stagger, StatusPill } from "@/components/ui-kit";
 
 const schema = z.object({
-  to_number: z.string().min(3, "Enter a phone number"),
+  to_number: z.string().min(3, "Escribe un número de teléfono"),
   agent_name: z.string().min(1),
 });
 type FormValues = z.infer<typeof schema>;
@@ -34,28 +34,28 @@ export default function CallsPage() {
   return (
     <Stagger className="space-y-6">
       <Item>
-        <PageHeader title="Calls" subtitle="MAKO can phone a supplier for you and bring back what was said." />
+        <PageHeader title="Llamadas" subtitle="MAKO puede llamar a un proveedor por ti y traerte lo que se dijo." />
       </Item>
 
       <Item>
-        <Panel title="Make a call" hint="Include the country code, like +506 8888 8888.">
+        <Panel title="Hacer una llamada" hint="Incluye el código del país, por ejemplo +506 8888 8888.">
           <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="flex flex-wrap items-end gap-3" noValidate>
             <div className="min-w-56 flex-1 space-y-1.5">
-              <Label>Phone number</Label>
+              <Label>Número de teléfono</Label>
               <Input placeholder="+506 8888 8888" className="h-10" {...form.register("to_number")} />
               {form.formState.errors.to_number && <p className="text-xs text-destructive">{form.formState.errors.to_number.message}</p>}
             </div>
             <Button type="submit" className="h-10 gap-2" disabled={create.isPending}>
-              <PhoneCall className="h-4 w-4" /> {create.isPending ? "Calling…" : "Call"}
+              <PhoneCall className="h-4 w-4" /> {create.isPending ? "Llamando…" : "Llamar"}
             </Button>
           </form>
-          {create.isError && <p className="mt-3 text-sm text-destructive">Could not start the call. Check that voice calls are connected in Settings.</p>}
+          {create.isError && <p className="mt-3 text-sm text-destructive">No pudimos iniciar la llamada. Revisa que las llamadas de voz estén conectadas en Ajustes.</p>}
         </Panel>
       </Item>
 
       {calls.length === 0 ? (
         <Item>
-          <EmptyState icon={Phone} title="No calls yet" text="Calls MAKO makes will appear here, with the conversation." />
+          <EmptyState icon={Phone} title="Aún no hay llamadas" text="Las llamadas que haga MAKO aparecerán aquí, con la conversación." />
         </Item>
       ) : (
         <div className="space-y-3">
@@ -69,7 +69,7 @@ export default function CallsPage() {
                     </span>
                     <div>
                       <p className="font-medium">{c.to_number}</p>
-                      <p className="text-xs text-muted-foreground">by {c.agent_name}</p>
+                      <p className="text-xs text-muted-foreground">por {c.agent_name}</p>
                     </div>
                   </div>
                   <StatusPill status={c.status} />

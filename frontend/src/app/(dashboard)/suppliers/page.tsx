@@ -14,7 +14,7 @@ import { EmptyState, Item, PageHeader, Panel, Stagger } from "@/components/ui-ki
 import type { Supplier } from "@/types";
 
 const schema = z.object({
-  name: z.string().min(1, "Enter a name"),
+  name: z.string().min(1, "Escribe un nombre"),
   country: z.string().optional(),
   website: z.string().optional(),
 });
@@ -44,11 +44,11 @@ export default function SuppliersPage() {
     <Stagger className="space-y-6">
       <Item>
         <PageHeader
-          title="Suppliers"
-          subtitle="The companies MAKO can buy from. It finds them for you, and you can add your own."
+          title="Proveedores"
+          subtitle="Las empresas a las que MAKO puede comprarles. Él las busca por ti, y tú puedes agregar las tuyas."
           action={
             <Button className="gap-2" onClick={() => setAdding((v) => !v)}>
-              <Plus className="h-4 w-4" /> Add supplier
+              <Plus className="h-4 w-4" /> Agregar proveedor
             </Button>
           }
         />
@@ -57,24 +57,24 @@ export default function SuppliersPage() {
       <AnimatePresence initial={false}>
         {adding && (
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-            <Panel title="New supplier">
+            <Panel title="Nuevo proveedor">
               <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="grid gap-4 sm:grid-cols-3" noValidate>
                 <div className="space-y-1.5">
-                  <Label>Company name</Label>
+                  <Label>Nombre de la empresa</Label>
                   <Input placeholder="Sunpower Ltd." className="h-10" {...form.register("name")} />
                   {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Country</Label>
+                  <Label>País</Label>
                   <Input placeholder="Vietnam" className="h-10" {...form.register("country")} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Website</Label>
+                  <Label>Sitio web</Label>
                   <Input placeholder="sunpower.com" className="h-10" {...form.register("website")} />
                 </div>
                 <div className="flex gap-2 sm:col-span-3">
-                  <Button type="submit" disabled={create.isPending}>Save</Button>
-                  <Button type="button" variant="ghost" onClick={() => setAdding(false)}>Cancel</Button>
+                  <Button type="submit" disabled={create.isPending}>Guardar</Button>
+                  <Button type="button" variant="ghost" onClick={() => setAdding(false)}>Cancelar</Button>
                 </div>
               </form>
             </Panel>
@@ -84,7 +84,7 @@ export default function SuppliersPage() {
 
       {suppliers.length === 0 ? (
         <Item>
-          <EmptyState icon={Building2} title="No suppliers yet" text="Ask MAKO to find suppliers for something you need, or add one yourself." href="/new-task" cta="Make a request" />
+          <EmptyState icon={Building2} title="Aún no hay proveedores" text="Pídele a MAKO que busque proveedores para lo que necesitas, o agrega uno tú mismo." href="/new-task" cta="Hacer una solicitud" />
         </Item>
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -97,9 +97,9 @@ export default function SuppliersPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{s.name}</p>
-                    <p className="truncate text-sm text-muted-foreground">{s.country || "Country not set"}</p>
+                    <p className="truncate text-sm text-muted-foreground">{s.country || "País sin indicar"}</p>
                   </div>
-                  {s.verified && <BadgeCheck className="ml-auto h-5 w-5 shrink-0" aria-label="Verified" />}
+                  {s.verified && <BadgeCheck className="ml-auto h-5 w-5 shrink-0" aria-label="Verificado" />}
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-2">
                   {s.website ? (
@@ -116,7 +116,7 @@ export default function SuppliersPage() {
                   )}
                   {!s.verified && (
                     <Button size="sm" variant="secondary" onClick={() => verify.mutate(s.id)} disabled={verify.isPending}>
-                      Mark as verified
+                      Marcar como verificado
                     </Button>
                   )}
                 </div>
