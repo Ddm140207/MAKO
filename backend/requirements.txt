@@ -32,3 +32,4 @@ email-validator
 google-auth
 requests
 resend
+psycopg2-binary==2.9.9

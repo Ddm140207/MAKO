@@ -148,7 +148,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Cuenta</h1>
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Ajustes</h1>
         <p className="text-muted-foreground">Tu espacio de trabajo, equipo, seguridad y preferencias.</p>
       </div>
       <div className="space-y-3">

@@ -69,11 +69,13 @@ const jsonLd = {
 
 export default function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
-  const [openNav, setOpenNav] = useState<string | null>(null);
+
   const [mobile, setMobile] = useState(false);
   const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
 
   const [slide, setSlide] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -82,7 +84,7 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const lightHeader = scrolled || mobile || openNav !== null;
+  const lightHeader = scrolled || mobile;
 
   return (
     <main className="text-[#f2efe8]">
@@ -102,52 +104,15 @@ export default function LandingPage() {
             <span className="text-[15px] font-semibold tracking-tight">MAKO</span>
           </Link>
 
-          <div className="hidden flex-1 items-center justify-center lg:flex">
-            <button className="flex w-full max-w-md items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-sm text-white/70 transition hover:bg-white/8">
-              <Search size={14} />
-              <span>Search the platform</span>
-              <span className="ml-auto rounded border border-white/15 px-1.5 py-0.5 text-[10px]">⌘K</span>
-            </button>
-          </div>
-
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-            {nav.map((item) => (
-              <div
-                key={item.label}
-                className="relative"
-                onMouseEnter={() => setOpenNav(item.label)}
-                onMouseLeave={() => setOpenNav(null)}
-              >
-                <button
-                  className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm text-white/85"
-                  aria-expanded={openNav === item.label}
-                  onClick={() => setOpenNav(openNav === item.label ? null : item.label)}
-                >
-                  {item.label}
-                  <motion.span animate={{ rotate: openNav === item.label ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                    <ChevronDown size={14} />
-                  </motion.span>
-                </button>
-                <AnimatePresence>
-                  {openNav === item.label && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                      transition={{ duration: 0.18, ease: "easeOut" }}
-                      className="absolute left-0 top-full mt-2 w-56 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1018]/95 p-2 text-[#f2efe8] shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl"
-                    >
-                      {item.links.map(([label, href]) => (
-                        <Link key={label} href={href} className="block rounded-xl px-3 py-2.5 text-sm transition hover:bg-white/8">
-                          {label}
-                        </Link>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ))}
-          </nav>
+          {!mobile && (
+            <div className="hidden flex-1 items-center justify-center lg:flex">
+              <button onClick={() => setSearchOpen(true)} className="flex w-full max-w-md items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-sm text-white/70 transition hover:bg-white/8">
+                <Search size={14} />
+                <span>Search the platform</span>
+                <span className="ml-auto rounded border border-white/15 px-1.5 py-0.5 text-[10px]">⌘K</span>
+              </button>
+            </div>
+          )}
 
           <div className="flex items-center gap-2">
             <Link href="/app" className="hidden rounded-full px-3 py-2 text-sm text-white/80 sm:inline">
@@ -156,7 +121,7 @@ export default function LandingPage() {
             <Link href="/app" className="rounded-full bg-white px-4 py-2 text-sm font-medium text-[#05070d]">
               Open app
             </Link>
-            <button className="rounded-full p-2 lg:hidden" aria-label={mobile ? "Close menu" : "Open menu"} onClick={() => setMobile((v) => !v)}>
+            <button className="rounded-full p-2" aria-label={mobile ? "Close menu" : "Open menu"} onClick={() => setMobile((v) => !v)}>
               {mobile ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
@@ -168,10 +133,10 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
-              className="mx-auto mt-2 max-w-[1280px] overflow-hidden rounded-2xl border border-white/10 bg-[#0b1018]/95 backdrop-blur-xl lg:hidden"
+              className="mx-auto mt-2 max-w-[1280px] overflow-hidden rounded-2xl border border-white/10 bg-[#0b1018]/95 backdrop-blur-xl"
             >
               <div className="px-5 py-4">
-                <button className="mb-4 flex w-full items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-sm text-white/70">
+                <button onClick={() => { setMobile(false); setSearchOpen(true); }} className="mb-4 flex w-full items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-sm text-white/70">
                   <Search size={14} /> Search
                 </button>
                 {nav.map((item) => {
@@ -226,7 +191,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-[1100px] text-center">
             <DotMeshText className="mb-8" />
             <h1 className="sr-only">MAKO — Turn supply chain complexity into coordinated action.</h1>
-            <p className="mx-auto max-w-[58ch] text-lg leading-7 text-white/70 md:text-xl">
+            <p className="mx-auto max-w-[72ch] text-lg leading-7 text-white/70 md:text-xl">
               Turn supply chain complexity into coordinated action. Plan, manage, and optimize your operations with agentic AI.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -376,6 +341,63 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-24 backdrop-blur-sm"
+            onClick={() => setSearchOpen(false)}
+          >
+            <motion.div
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -20, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg rounded-2xl border border-white/15 bg-[#0b1018] p-4 shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+            >
+              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                <Search size={14} className="text-white/50" />
+                <input
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search the platform..."
+                  className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                />
+                <button onClick={() => setSearchOpen(false)} className="text-xs text-white/50">Esc</button>
+              </div>
+              <div className="mt-3 max-h-72 overflow-y-auto">
+                {[
+                  ["Platform", "#platform"],
+                  ["How it works", "#how"],
+                  ["Integrations", "#integrations"],
+                  ["Operations", "#work"],
+                  ["Security", "#security"],
+                  ["New task", "/app/new-task"],
+                  ["Terms", "/terms"],
+                  ["Privacy", "/privacy"],
+                ]
+                  .filter(([label]) => label.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map(([label, href]) => (
+                    <Link
+                      key={label}
+                      href={href}
+                      onClick={() => setSearchOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-sm text-white/80 transition hover:bg-white/8"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                {searchQuery && !["Platform","How it works","Integrations","Operations","Security","New task","Terms","Privacy"].some((l) => l.toLowerCase().includes(searchQuery.toLowerCase())) && (
+                  <div className="px-3 py-2 text-sm text-white/50">No results</div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <OceanFloor />
       <footer className="border-t border-white/8 px-5 py-14 md:px-8">
         <div className="mx-auto grid max-w-[1280px] gap-10 md:grid-cols-[1.2fr_1fr_1fr_1fr]">
