@@ -11,7 +11,7 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CountUp, EmptyState, Item, PageHeader, Panel, Stagger, StatusPill, shortAddress } from "@/components/ui-kit";
+import { CountUp, EmptyState, Item, PageHeader, Panel, Sk, Stagger, StatusPill, shortAddress } from "@/components/ui-kit";
 import type { Wallet, Transaction } from "@/types";
 
 const walletSchema = z.object({ label: z.string().min(1, "Ponle un nombre"), address: z.string().min(32, "Esa no parece una dirección de Solana") });
@@ -26,7 +26,7 @@ export default function TreasuryPage() {
   const [checked, setChecked] = useState<{ usdc?: number; error?: string } | null>(null);
 
   const { data: status } = useQuery({ queryKey: ["sol-status"], queryFn: async () => (await api.get("/api/v1/treasury/status")).data });
-  const { data: wallets } = useQuery({ queryKey: ["wallets"], queryFn: async () => (await api.get("/api/v1/treasury/wallets")).data });
+  const { data: wallets, isLoading: loadingWallets } = useQuery({ queryKey: ["wallets"], queryFn: async () => (await api.get("/api/v1/treasury/wallets")).data });
   const { data: txs } = useQuery({ queryKey: ["txs"], queryFn: async () => (await api.get("/api/v1/treasury/transactions")).data });
   const { data: escrows } = useQuery({ queryKey: ["escrows"], queryFn: async () => (await api.get("/api/v1/treasury/escrows")).data });
 
@@ -85,7 +85,7 @@ export default function TreasuryPage() {
             </div>
             <div>
               <div className="text-5xl font-semibold tabular-nums tracking-tight">
-                <CountUp value={total} decimals={2} /> <span className="text-2xl text-muted-foreground">USDC</span>
+                {loadingWallets ? <Sk className="inline-block h-12 w-48 align-middle" /> : <CountUp value={total} decimals={2} />} <span className="text-2xl text-muted-foreground">USDC</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
                 {testNet ? "Red de prueba: es dinero de práctica, no fondos reales." : "Red real."}
@@ -144,7 +144,12 @@ export default function TreasuryPage() {
               </motion.form>
             )}
           </AnimatePresence>
-          {walletList.length === 0 ? (
+          {loadingWallets ? (
+            <div className="space-y-3">
+              <Sk className="h-12 w-full" />
+              <Sk className="h-12 w-full" />
+            </div>
+          ) : walletList.length === 0 ? (
             <EmptyState icon={WalletIcon} title="Aún no hay billeteras" text="Agrega la billetera que MAKO debe vigilar para ver su saldo aquí." />
           ) : (
             <div className="divide-y divide-border">

@@ -3,13 +3,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ShieldCheck, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { EmptyState, Item, PageHeader, Stagger, StatusPill } from "@/components/ui-kit";
+import { EmptyState, Item, PageHeader, SkeletonRows, Stagger, StatusPill } from "@/components/ui-kit";
 
 type Approval = { id: string; status: string; reason?: string };
 
 export default function ApprovalsPage() {
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["approvals"], queryFn: async () => (await api.get("/api/v1/approvals")).data, refetchInterval: 8000 });
+  const { data, isLoading } = useQuery({ queryKey: ["approvals"], queryFn: async () => (await api.get("/api/v1/approvals")).data, refetchInterval: 8000 });
   const all: Approval[] = Array.isArray(data) ? data : [];
   const pending = all.filter((a) => a.status === "pending");
   const decided = all.filter((a) => a.status !== "pending");
@@ -24,7 +24,9 @@ export default function ApprovalsPage() {
         <PageHeader title="Por aprobar" subtitle="MAKO nunca mueve dinero ni se compromete a nada sin preguntarte primero." />
       </Item>
 
-      {pending.length === 0 ? (
+      {isLoading ? (
+        <SkeletonRows n={2} />
+      ) : pending.length === 0 ? (
         <Item>
           <EmptyState icon={ShieldCheck} title="Estás al día" text="Cuando MAKO necesite una decisión tuya, como un pago, aparecerá aquí." />
         </Item>

@@ -3,13 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Bell, CheckCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { EmptyState, Item, PageHeader, Stagger, timeAgo } from "@/components/ui-kit";
+import { EmptyState, Item, PageHeader, SkeletonRows, Stagger, timeAgo } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 
 type Notice = { id: string; kind: string; title: string; body: string; read: boolean; created_at: string };
 
 export default function NotificationsPage() {
-  const { data, refetch } = useQuery({ queryKey: ["notifications"], queryFn: async () => (await api.get("/api/v1/notifications")).data });
+  const { data, refetch, isLoading } = useQuery({ queryKey: ["notifications"], queryFn: async () => (await api.get("/api/v1/notifications")).data });
   const items: Notice[] = Array.isArray(data) ? data : [];
 
   async function markRead(id: string) {
@@ -22,7 +22,9 @@ export default function NotificationsPage() {
       <Item>
         <PageHeader title="Notificaciones" subtitle="Avisos sobre tareas, aprobaciones y pagos." />
       </Item>
-      {items.length === 0 ? (
+      {isLoading ? (
+        <SkeletonRows n={4} />
+      ) : items.length === 0 ? (
         <Item>
           <EmptyState icon={Bell} title="No tienes notificaciones" text="Te avisaremos aquí cuando MAKO necesite algo de ti." />
         </Item>

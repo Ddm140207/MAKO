@@ -3,10 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
+import { useSyncExternalStore } from "react";
 import { Sun, Moon, PanelLeftClose, PanelLeftOpen, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SECTIONS, sectionFor } from "@/lib/sections";
 import { usePendingApprovals } from "@/components/section-tabs";
+import UserCard from "@/components/user-card";
 
 // next.config.ts uses basePath "/app"; a plain <img> does not add it automatically
 const LOGO = "/app/assets/mako-logo.png";
@@ -21,13 +23,15 @@ interface SidebarProps {
 export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }: SidebarProps) {
   const path = usePathname();
   const { theme, setTheme } = useTheme();
+  // the theme is only known in the browser; render the icon after mount to avoid a hydration mismatch
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const current = sectionFor(path);
   const pending = usePendingApprovals();
 
   if (hidden) return null;
 
   return (
-    <aside className={cn("flex shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200", collapsed ? "w-[72px] p-3" : "w-60 p-4")}>
+    <aside className={cn("sticky top-0 flex h-screen shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200", collapsed ? "w-[72px] p-3" : "w-60 p-4")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
         <Link href="/new-task" className="flex items-center gap-2" aria-label="Inicio de MAKO">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,7 +87,9 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
         })}
       </nav>
 
-      <div className={cn("mt-auto flex items-center pt-6 text-xs text-muted-foreground", collapsed ? "flex-col gap-2" : "justify-between")}>
+      <div className="mt-auto pt-6"><UserCard collapsed={collapsed} /></div>
+
+      <div className={cn("flex items-center pt-4 text-xs text-muted-foreground", collapsed ? "flex-col gap-2" : "justify-between")}>
         {!collapsed && <span>De la idea a la acción.</span>}
         <button
           type="button"
@@ -91,7 +97,7 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
           className="rounded-md border border-border p-2 text-foreground hover:bg-accent"
           aria-label="Cambiar tema"
         >
-          {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+          {!mounted ? <Sun size={14} className="opacity-0" /> : theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </button>
       </div>
     </aside>

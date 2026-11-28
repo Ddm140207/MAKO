@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { motion, AnimatePresence } from "framer-motion";
 import { Globe2, Handshake, Truck, Wallet, ArrowUpRight, Plus, Camera, Image as ImageIcon, File, Brain, Mic, MicOff, Paperclip } from "lucide-react";
 import MakoOrb from "@/components/mako-orb";
+import HomeGreeting from "@/components/home-greeting";
 import { StatusPill } from "@/components/ui-kit";
 
 const schema = z.object({ objective: z.string().min(10) });
@@ -136,10 +137,7 @@ export default function NewTaskPage() {
     <div className="mx-auto flex max-w-4xl flex-col items-center pt-10 text-center">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35 }}>
         <MakoOrb />
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">¿Qué necesitas resolver?</h1>
-        <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-          Cuéntale a MAKO lo que necesitas, con tus propias palabras. Busca proveedores, negocia y te pide aprobación antes de pagar.
-        </p>
+        <HomeGreeting />
       </motion.div>
 
       <form onSubmit={form.handleSubmit(submit)} className="mt-8 w-full">

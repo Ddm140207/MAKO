@@ -2,11 +2,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Briefcase } from "lucide-react";
 import { api } from "@/lib/api";
-import { EmptyState, Item, PageHeader, Stagger, StatusPill, timeAgo } from "@/components/ui-kit";
+import { EmptyState, Item, PageHeader, SkeletonCards, Stagger, StatusPill, timeAgo } from "@/components/ui-kit";
 import type { Operation } from "@/types";
 
 export default function OperationsPage() {
-  const { data } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data, refetchInterval: 8000 });
+  const { data, isLoading } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data, refetchInterval: 8000 });
   const ops: Operation[] = Array.isArray(data) ? data : [];
 
   return (
@@ -14,7 +14,9 @@ export default function OperationsPage() {
       <Item>
         <PageHeader title="Pedidos" subtitle="Cada solicitud que hiciste, de principio a fin." />
       </Item>
-      {ops.length === 0 ? (
+      {isLoading ? (
+        <SkeletonCards n={4} />
+      ) : ops.length === 0 ? (
         <Item>
           <EmptyState icon={Briefcase} title="Aún no hay pedidos" text="Cuando le pidas algo a MAKO, aparecerá aquí." href="/new-task" cta="Hacer una solicitud" />
         </Item>

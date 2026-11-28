@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleDashed, Mail, Mic, Search, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { api } from "@/lib/api";
-import { Item, PageHeader, Stagger } from "@/components/ui-kit";
+import { Item, PageHeader, SkeletonCards, Stagger } from "@/components/ui-kit";
 
 const INFO: Record<string, { name: string; what: string; icon: LucideIcon; key: string }> = {
   firecrawl: { name: "Búsqueda de proveedores", what: "Permite a MAKO investigar proveedores y precios en la web.", icon: Search, key: "FIRECRAWL_API_KEY" },
@@ -21,6 +21,7 @@ export default function IntegrationsPage() {
       <Item>
         <PageHeader title="Conexiones" subtitle="Los servicios que MAKO usa para buscar, llamar y pagar." />
       </Item>
+      {!data && <SkeletonCards n={4} />}
       <div className="grid gap-4 md:grid-cols-2">
         {entries.map(([k, v]) => {
           const info = INFO[k];

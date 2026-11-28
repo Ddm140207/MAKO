@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { EmptyState, Item, PageHeader, Panel, Stagger, StatusPill } from "@/components/ui-kit";
+import { EmptyState, Item, PageHeader, Panel, SkeletonRows, Stagger, StatusPill } from "@/components/ui-kit";
 
 const schema = z.object({
   to_number: z.string().min(3, "Escribe un número de teléfono"),
@@ -19,7 +19,7 @@ type Call = { id: string; to_number: string; agent_name: string; status: string;
 
 export default function CallsPage() {
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["calls"], queryFn: async () => (await api.get("/api/v1/calls")).data, refetchInterval: 8000 });
+  const { data, isLoading } = useQuery({ queryKey: ["calls"], queryFn: async () => (await api.get("/api/v1/calls")).data, refetchInterval: 8000 });
   const calls: Call[] = Array.isArray(data) ? data : [];
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { to_number: "", agent_name: "MAKO" } });
 
@@ -53,7 +53,9 @@ export default function CallsPage() {
         </Panel>
       </Item>
 
-      {calls.length === 0 ? (
+      {isLoading ? (
+        <SkeletonRows n={3} />
+      ) : calls.length === 0 ? (
         <Item>
           <EmptyState icon={Phone} title="Aún no hay llamadas" text="Las llamadas que haga MAKO aparecerán aquí, con la conversación." />
         </Item>

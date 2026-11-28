@@ -3,16 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { AlertTriangle, Briefcase, CheckCircle2, ListChecks } from "lucide-react";
 import { api } from "@/lib/api";
-import { CountUp, Item, PageHeader, Panel, Stagger } from "@/components/ui-kit";
+import { CountUp, Item, PageHeader, Panel, Sk, Stagger } from "@/components/ui-kit";
 import type { Task } from "@/types";
 
 export default function AnalyticsPage() {
-  const { data: tasks } = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data });
-  const { data: ops } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
+  const { data: tasks, isLoading: l1 } = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data });
+  const { data: ops, isLoading: l2 } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
   const t: Task[] = Array.isArray(tasks) ? tasks : [];
   const o = Array.isArray(ops) ? ops : [];
   const done = t.filter((x) => x.status === "completed").length;
   const failed = t.filter((x) => x.status === "failed").length;
+  const loading = l1 || l2;
   const rate = t.length ? Math.round((done / t.length) * 100) : 0;
 
   const stats = [
@@ -36,7 +37,7 @@ export default function AnalyticsPage() {
                 <Icon className="h-4 w-4" />
               </div>
               <div className="mt-3 text-4xl font-semibold tabular-nums tracking-tight">
-                <CountUp value={value} />
+                {loading ? <Sk className="h-10 w-16" /> : <CountUp value={value} />}
               </div>
             </div>
           </Item>

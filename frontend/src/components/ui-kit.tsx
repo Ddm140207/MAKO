@@ -157,3 +157,45 @@ export function agentName(a?: string | null) {
   const key = Object.keys(AGENTS).find((k) => a.toLowerCase().includes(k));
   return key ? AGENTS[key] : a;
 }
+
+/** A single loading block. */
+export function Sk({ className }: { className?: string }) {
+  return <div className={cn("skeleton", className)} aria-hidden />;
+}
+
+/** Loading placeholder for a list of rows (tasks, calls, activity...). */
+export function SkeletonRows({ n = 4 }: { n?: number }) {
+  return (
+    <div className="liquid-glass divide-y divide-border overflow-hidden rounded-2xl" role="status" aria-label="Cargando">
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className="flex items-center gap-4 px-5 py-4">
+          <div className="flex-1 space-y-2">
+            <Sk className="h-4 w-2/5" />
+            <Sk className="h-3 w-1/4" />
+          </div>
+          <Sk className="h-6 w-20 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Loading placeholder for a grid of cards. */
+export function SkeletonCards({ n = 4, cols = "md:grid-cols-2" }: { n?: number; cols?: string }) {
+  return (
+    <div className={cn("grid gap-3", cols)} role="status" aria-label="Cargando">
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className="liquid-glass space-y-5 rounded-2xl p-5">
+          <div className="flex items-center gap-3">
+            <Sk className="h-11 w-11 rounded-xl" />
+            <div className="flex-1 space-y-2">
+              <Sk className="h-4 w-3/5" />
+              <Sk className="h-3 w-2/5" />
+            </div>
+          </div>
+          <Sk className="h-3 w-4/5" />
+        </div>
+      ))}
+    </div>
+  );
+}

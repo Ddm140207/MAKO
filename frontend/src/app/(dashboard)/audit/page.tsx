@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ScrollText } from "lucide-react";
 import { api } from "@/lib/api";
-import { EmptyState, Item, PageHeader, Stagger, shortAddress } from "@/components/ui-kit";
+import { EmptyState, Item, PageHeader, SkeletonRows, Stagger, shortAddress } from "@/components/ui-kit";
 
 type AuditEvent = { id: string; actor: string; action: string; target?: string | null; created_at: string };
 
@@ -15,7 +15,7 @@ const ACTIONS: Record<string, string> = {
 };
 
 export default function AuditPage() {
-  const { data } = useQuery({ queryKey: ["audit"], queryFn: async () => (await api.get("/api/v1/audit")).data });
+  const { data, isLoading } = useQuery({ queryKey: ["audit"], queryFn: async () => (await api.get("/api/v1/audit")).data });
   const events: AuditEvent[] = Array.isArray(data) ? data : [];
 
   return (
@@ -23,7 +23,9 @@ export default function AuditPage() {
       <Item>
         <PageHeader title="Registro de actividad" subtitle="Todo lo que pasó en tu cuenta, quién lo hizo y cuándo." />
       </Item>
-      {events.length === 0 ? (
+      {isLoading ? (
+        <SkeletonRows n={6} />
+      ) : events.length === 0 ? (
         <Item>
           <EmptyState icon={ScrollText} title="Todavía no hay actividad" text="Aquí quedará el historial de cada acción y cada pago." />
         </Item>

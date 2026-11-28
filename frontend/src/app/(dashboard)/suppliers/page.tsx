@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { EmptyState, Item, PageHeader, Panel, Stagger } from "@/components/ui-kit";
+import { EmptyState, Item, PageHeader, Panel, SkeletonCards, Stagger } from "@/components/ui-kit";
 import type { Supplier } from "@/types";
 
 const schema = z.object({
@@ -23,7 +23,7 @@ type FormValues = z.infer<typeof schema>;
 export default function SuppliersPage() {
   const qc = useQueryClient();
   const [adding, setAdding] = useState(false);
-  const { data } = useQuery({ queryKey: ["suppliers"], queryFn: async () => (await api.get("/api/v1/suppliers")).data });
+  const { data, isLoading } = useQuery({ queryKey: ["suppliers"], queryFn: async () => (await api.get("/api/v1/suppliers")).data });
   const suppliers: Supplier[] = Array.isArray(data) ? data : [];
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { name: "", country: "", website: "" } });
 
@@ -82,7 +82,9 @@ export default function SuppliersPage() {
         )}
       </AnimatePresence>
 
-      {suppliers.length === 0 ? (
+      {isLoading ? (
+        <SkeletonCards n={6} cols="md:grid-cols-2 xl:grid-cols-3" />
+      ) : suppliers.length === 0 ? (
         <Item>
           <EmptyState icon={Building2} title="Aún no hay proveedores" text="Pídele a MAKO que busque proveedores para lo que necesitas, o agrega uno tú mismo." href="/new-task" cta="Hacer una solicitud" />
         </Item>

@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ListChecks, RotateCcw, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { EmptyState, Item, PageHeader, Stagger, StatusPill, agentName } from "@/components/ui-kit";
+import { EmptyState, Item, PageHeader, SkeletonRows, Stagger, StatusPill, agentName } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types";
 
@@ -25,7 +25,7 @@ const matches = (t: Task, f: Filter) =>
 export default function TasksPage() {
   const qc = useQueryClient();
   const [filter, setFilter] = useState<Filter>("all");
-  const { data } = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data, refetchInterval: 5000 });
+  const { data, isLoading } = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data, refetchInterval: 5000 });
   const tasks: Task[] = Array.isArray(data) ? data : [];
   const shown = tasks.filter((t) => matches(t, filter));
 
@@ -53,7 +53,9 @@ export default function TasksPage() {
         ))}
       </Item>
 
-      {shown.length === 0 ? (
+      {isLoading ? (
+        <SkeletonRows n={5} />
+      ) : shown.length === 0 ? (
         <Item>
           <EmptyState icon={ListChecks} title={tasks.length ? "No hay nada aquí" : "Aún no hay tareas"} text={tasks.length ? "Prueba con otro filtro." : "Pídele algo a MAKO y sus pasos aparecerán aquí."} href={tasks.length ? undefined : "/new-task"} cta="Hacer una solicitud" />
         </Item>

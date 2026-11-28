@@ -6,7 +6,8 @@ import { ArrowRight, CheckCircle2, Clock, ListChecks, Plug } from "lucide-react"
 import { api } from "@/lib/api";
 import LiveEvents from "@/components/live-events";
 import { usePendingApprovals } from "@/components/section-tabs";
-import { CountUp, StatusPill } from "@/components/ui-kit";
+import { CountUp, Sk, SkeletonRows, StatusPill } from "@/components/ui-kit";
+import { useMe } from "@/hooks/use-me";
 import type { Task, Operation } from "@/types";
 
 const CONNECTION_LABELS: Record<string, string> = {
@@ -23,6 +24,8 @@ export default function OverviewPage() {
   const tasks = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data });
   const integ = useQuery({ queryKey: ["integrations"], queryFn: async () => (await api.get("/api/v1/integrations/status")).data });
   const pending = usePendingApprovals();
+  const { firstName } = useMe();
+  const loading = ops.isLoading || tasks.isLoading;
 
   const taskList: Task[] = Array.isArray(tasks.data) ? tasks.data : [];
   const opList: Operation[] = Array.isArray(ops.data) ? ops.data : [];
@@ -40,8 +43,8 @@ export default function OverviewPage() {
   return (
     <motion.div className="space-y-6" initial="hidden" animate="show" transition={{ staggerChildren: 0.08 }}>
       <motion.div variants={item}>
-        <h1 className="text-3xl font-semibold tracking-tight">Resumen</h1>
-        <p className="text-muted-foreground">Todo lo que hace MAKO, en un solo lugar.</p>
+        <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `Hola, ${firstName}` : "Resumen"}</h1>
+        <p className="text-muted-foreground">Esto es lo que está pasando con tu negocio.</p>
       </motion.div>
 
       {/* The one thing that needs a human */}
@@ -72,7 +75,7 @@ export default function OverviewPage() {
               <Icon className="h-4 w-4" />
             </div>
             <div className="mt-3 text-4xl font-semibold tabular-nums tracking-tight">
-              <CountUp value={value} />
+              {loading ? <Sk className="h-10 w-16" /> : <CountUp value={value} />}
             </div>
           </motion.div>
         ))}
@@ -91,6 +94,7 @@ export default function OverviewPage() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          {integ.isLoading && [0, 1, 2, 3].map((i) => <Sk key={i} className="h-7 w-36 rounded-full" />)}
           {connections.map(([k, v]) => (
             <span
               key={k}
@@ -110,6 +114,7 @@ export default function OverviewPage() {
 
       <motion.div variants={item} className="liquid-glass rounded-2xl p-5">
         <h2 className="mb-4 text-sm font-medium">Últimos pedidos</h2>
+        {ops.isLoading && <SkeletonRows n={3} />}
         <div className="space-y-1">
           {opList.slice(0, 6).map((o) => (
             <div key={o.id} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm transition-colors hover:bg-foreground/5">
@@ -117,7 +122,7 @@ export default function OverviewPage() {
               <StatusPill status={o.status} />
             </div>
           ))}
-          {opList.length === 0 && (
+          {!ops.isLoading && opList.length === 0 && (
             <p className="py-2 text-sm text-muted-foreground">
               Aún no hay pedidos.{" "}
               <Link href="/new-task" className="font-medium text-foreground underline-offset-4 hover:underline">
