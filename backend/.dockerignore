@@ -1,0 +1,6 @@
+*.db
+__pycache__
+*.pyc
+.env
+.mako.db
+alembic/__pycache__
