@@ -11,13 +11,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "MAKO | Autonomous Commerce & Supply Chain",
-  description: "From business intent to autonomous execution.",
+  title: "MAKO | Comercio y cadena de suministro autónomos",
+  description: "De la intención de negocio a la ejecución autónoma.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="es" className={inter.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased font-sans" suppressHydrationWarning>
         <ThemeProvider>
           <QueryProvider>{children}</QueryProvider>

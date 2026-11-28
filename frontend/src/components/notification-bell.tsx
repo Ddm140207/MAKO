@@ -39,7 +39,7 @@ export default function NotificationBell() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="relative rounded-lg border border-border bg-card p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-        aria-label="Notifications"
+        aria-label="Notificaciones"
       >
         <Bell size={17} />
         {unread.length > 0 && (
@@ -57,18 +57,18 @@ export default function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className="absolute right-0 top-12 z-50 w-[340px] overflow-hidden rounded-xl border border-border bg-card shadow-xl"
+            className="absolute right-0 top-12 z-50 w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-card shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <div className="text-sm font-medium">Notifications</div>
+              <div className="text-sm font-medium">Notificaciones</div>
               {unread.length > 0 && (
                 <button type="button" onClick={markAll} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                  <CheckCheck size={13} /> Mark all read
+                  <CheckCheck size={13} /> Marcar todas como leídas
                 </button>
               )}
             </div>
             <div className="max-h-[380px] overflow-y-auto">
-              {items.length === 0 && <div className="px-4 py-10 text-center text-sm text-muted-foreground">You&apos;re all caught up.</div>}
+              {items.length === 0 && <div className="px-4 py-10 text-center text-sm text-muted-foreground">Estás al día.</div>}
               {items.slice(0, 12).map((n) => (
                 <button
                   key={n.id}
@@ -86,7 +86,7 @@ export default function NotificationBell() {
               ))}
             </div>
             <Link href="/notifications" onClick={() => setOpen(false)} className="block border-t border-border px-4 py-2.5 text-center text-xs text-muted-foreground hover:text-foreground">
-              Open notification center
+              Abrir centro de notificaciones
             </Link>
           </motion.div>
         )}

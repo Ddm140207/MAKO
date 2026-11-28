@@ -25,9 +25,9 @@ export default function LiveEvents() {
 
   return (
     <Card className="bg-card border-border">
-      <CardHeader><CardTitle>Live Events</CardTitle></CardHeader>
+      <CardHeader><CardTitle>Eventos en vivo</CardTitle></CardHeader>
       <CardContent className="space-y-2">
-        {events.length === 0 && <p className="text-sm text-muted-foreground">No live events yet.</p>}
+        {events.length === 0 && <p className="text-sm text-muted-foreground">Aún no hay eventos en vivo.</p>}
         {events.map((e) => (
           <div key={e.id} className="text-xs border-b border-border pb-1">
             <span className="text-muted-foreground">{e.type}</span>

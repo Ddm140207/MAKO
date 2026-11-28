@@ -1,26 +1,61 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { AlertTriangle, Briefcase, CheckCircle2, ListChecks } from "lucide-react";
 import { api } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CountUp, Item, PageHeader, Panel, Sk, Stagger } from "@/components/ui-kit";
 import type { Task } from "@/types";
 
 export default function AnalyticsPage() {
-  const { data: tasks } = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data });
-  const { data: ops } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
-  const t = Array.isArray(tasks) ? tasks : [];
+  const { data: tasks, isLoading: l1 } = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data });
+  const { data: ops, isLoading: l2 } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
+  const t: Task[] = Array.isArray(tasks) ? tasks : [];
   const o = Array.isArray(ops) ? ops : [];
+  const done = t.filter((x) => x.status === "completed").length;
+  const failed = t.filter((x) => x.status === "failed").length;
+  const loading = l1 || l2;
+  const rate = t.length ? Math.round((done / t.length) * 100) : 0;
+
+  const stats = [
+    { label: "Pedidos", value: o.length, icon: Briefcase },
+    { label: "Tareas", value: t.length, icon: ListChecks },
+    { label: "Listas", value: done, icon: CheckCircle2 },
+    { label: "Fallidas", value: failed, icon: AlertTriangle },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Analytics</h1>
-        <p className="text-muted-foreground">Operational performance, procurement savings, agent activity and financial metrics.</p>
+    <Stagger className="space-y-6">
+      <Item>
+        <PageHeader title="Reportes" subtitle="Cómo le va a MAKO, de un vistazo." />
+      </Item>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map(({ label, value, icon: Icon }) => (
+          <Item key={label}>
+            <div className="liquid-glass rounded-2xl p-5">
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span className="text-sm">{label}</span>
+                <Icon className="h-4 w-4" />
+              </div>
+              <div className="mt-3 text-4xl font-semibold tabular-nums tracking-tight">
+                {loading ? <Sk className="h-10 w-16" /> : <CountUp value={value} />}
+              </div>
+            </div>
+          </Item>
+        ))}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-card border-border"><CardHeader><CardTitle className="text-sm text-muted-foreground">Tasks</CardTitle></CardHeader><CardContent className="text-2xl">{t.length}</CardContent></Card>
-        <Card className="bg-card border-border"><CardHeader><CardTitle className="text-sm text-muted-foreground">Completed</CardTitle></CardHeader><CardContent className="text-2xl">{t.filter((x: Task)=>x.status==="completed").length}</CardContent></Card>
-        <Card className="bg-card border-border"><CardHeader><CardTitle className="text-sm text-muted-foreground">Operations</CardTitle></CardHeader><CardContent className="text-2xl">{o.length}</CardContent></Card>
-        <Card className="bg-card border-border"><CardHeader><CardTitle className="text-sm text-muted-foreground">Failed tasks</CardTitle></CardHeader><CardContent className="text-2xl">{t.filter((x: Task)=>x.status==="failed").length}</CardContent></Card>
-      </div>
-    </div>
+      <Item>
+        <Panel title="Tasa de éxito" hint="Porcentaje de tareas que terminaron sin problemas.">
+          <div className="flex items-end justify-between">
+            <span className="text-4xl font-semibold tabular-nums">
+              <CountUp value={rate} />%
+            </span>
+            <span className="text-sm text-muted-foreground">{done} de {t.length} tareas</span>
+          </div>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-foreground/10">
+            <motion.div className="h-full rounded-full bg-foreground" initial={{ width: 0 }} animate={{ width: `${rate}%` }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
+          </div>
+        </Panel>
+      </Item>
+    </Stagger>
   );
 }

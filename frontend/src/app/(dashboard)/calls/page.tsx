@@ -3,55 +3,85 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Phone, PhoneCall } from "lucide-react";
 import { api } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EmptyState, Item, PageHeader, Panel, SkeletonRows, Stagger, StatusPill } from "@/components/ui-kit";
 
-const callSchema = z.object({
-  to_number: z.string().min(3),
+const schema = z.object({
+  to_number: z.string().min(3, "Escribe un número de teléfono"),
   agent_name: z.string().min(1),
 });
+type FormValues = z.infer<typeof schema>;
+type Call = { id: string; to_number: string; agent_name: string; status: string; transcript?: string | null };
 
 export default function CallsPage() {
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["calls"], queryFn: async () => (await api.get("/api/v1/calls")).data });
-  const calls = Array.isArray(data) ? data : [];
-  const form = useForm<z.infer<typeof callSchema>>({ resolver: zodResolver(callSchema), defaultValues: { to_number: "", agent_name: "MAKO" } });
+  const { data, isLoading } = useQuery({ queryKey: ["calls"], queryFn: async () => (await api.get("/api/v1/calls")).data, refetchInterval: 8000 });
+  const calls: Call[] = Array.isArray(data) ? data : [];
+  const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { to_number: "", agent_name: "MAKO" } });
 
   const create = useMutation({
-    mutationFn: async (values: z.infer<typeof callSchema>) => api.post("/api/v1/calls", values),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["calls"] }); form.reset({ to_number: "", agent_name: "MAKO" }); },
+    mutationFn: async (v: FormValues) => api.post("/api/v1/calls", v),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["calls"] });
+      form.reset({ to_number: "", agent_name: "MAKO" });
+    },
   });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Communication</h1>
-        <p className="text-muted-foreground">Outbound voice calls, transcripts and structured results.</p>
-      </div>
-      <Card className="bg-card border-border">
-        <CardHeader><CardTitle>Initiate Call</CardTitle></CardHeader>
-        <CardContent>
-          <form onSubmit={form.handleSubmit((values) => create.mutate(values))} className="flex gap-3 items-end flex-wrap">
-            <div className="flex-1"><Label>To number</Label><Input {...form.register("to_number")} className="bg-muted border-border" /></div>
-            <div className="flex-1"><Label>Agent</Label><Input {...form.register("agent_name")} className="bg-muted border-border" /></div>
-            <Button type="submit" disabled={create.isPending}>Call</Button>
+    <Stagger className="space-y-6">
+      <Item>
+        <PageHeader title="Llamadas" subtitle="MAKO puede llamar a un proveedor por ti y traerte lo que se dijo." />
+      </Item>
+
+      <Item>
+        <Panel title="Hacer una llamada" hint="Incluye el código del país, por ejemplo +506 8888 8888.">
+          <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="flex flex-wrap items-end gap-3" noValidate>
+            <div className="min-w-56 flex-1 space-y-1.5">
+              <Label>Número de teléfono</Label>
+              <Input placeholder="+506 8888 8888" className="h-10" {...form.register("to_number")} />
+              {form.formState.errors.to_number && <p className="text-xs text-destructive">{form.formState.errors.to_number.message}</p>}
+            </div>
+            <Button type="submit" className="h-10 gap-2" disabled={create.isPending}>
+              <PhoneCall className="h-4 w-4" /> {create.isPending ? "Llamando…" : "Llamar"}
+            </Button>
           </form>
-        </CardContent>
-      </Card>
-      <div className="space-y-2">
-        {calls.map((c: { id: string; to_number: string; agent_name: string; status: string; transcript?: string | null }) => (
-          <Card key={c.id} className="bg-card border-border">
-            <CardContent className="py-4">
-              <div className="font-medium">{c.to_number} ({c.agent_name})</div>
-              <div className="text-xs text-muted-foreground">{c.status}</div>
-              {c.transcript && <div className="text-sm text-muted-foreground mt-2">{c.transcript}</div>}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+          {create.isError && <p className="mt-3 text-sm text-destructive">No pudimos iniciar la llamada. Revisa que las llamadas de voz estén conectadas en Ajustes.</p>}
+        </Panel>
+      </Item>
+
+      {isLoading ? (
+        <SkeletonRows n={3} />
+      ) : calls.length === 0 ? (
+        <Item>
+          <EmptyState icon={Phone} title="Aún no hay llamadas" text="Las llamadas que haga MAKO aparecerán aquí, con la conversación." />
+        </Item>
+      ) : (
+        <div className="space-y-3">
+          {calls.map((c) => (
+            <Item key={c.id}>
+              <div className="liquid-glass rounded-2xl p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-foreground/10">
+                      <Phone className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="font-medium">{c.to_number}</p>
+                      <p className="text-xs text-muted-foreground">por {c.agent_name}</p>
+                    </div>
+                  </div>
+                  <StatusPill status={c.status} />
+                </div>
+                {c.transcript && <p className="mt-4 rounded-xl bg-foreground/5 p-3 text-sm text-muted-foreground">{c.transcript}</p>}
+              </div>
+            </Item>
+          ))}
+        </div>
+      )}
+    </Stagger>
   );
 }

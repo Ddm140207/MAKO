@@ -33,21 +33,21 @@ export default function SubscriptionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Subscriptions</h1>
-        <p className="text-muted-foreground">Workspace plans and billing.</p>
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Plan</h1>
+        <p className="text-muted-foreground">Los planes de tu espacio de trabajo y su cobro.</p>
       </div>
       <Card className="bg-card border-border">
-        <CardHeader><CardTitle>Current Plan</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Tu plan actual</CardTitle></CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          {current ? (current.plan ? `${current.plan.name} - $${current.plan.price_usd}` : "No plan") : "Loading..."}
+          {current ? (current.plan ? `${current.plan.name} - $${current.plan.price_usd}` : "Sin plan") : "Cargando..."}
         </CardContent>
       </Card>
       <Card className="bg-card border-border">
-        <CardHeader><CardTitle>Verify Solana Payment</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Verificar un pago en Solana</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          <div className="space-y-2"><Label>Transaction signature</Label><Input value={signature} onChange={(e) => setSignature(e.target.value)} className="bg-muted border-border" /></div>
-          <div className="space-y-2"><Label>Plan ID</Label><Input value={verifyPlanId} onChange={(e) => setVerifyPlanId(e.target.value)} className="bg-muted border-border" /></div>
-          <Button onClick={() => verifyPayment.mutate()} disabled={!signature || !verifyPlanId}>Verify Payment</Button>
+          <div className="space-y-2"><Label>Firma de la transacción</Label><Input value={signature} onChange={(e) => setSignature(e.target.value)} className="bg-muted border-border" /></div>
+          <div className="space-y-2"><Label>ID del plan</Label><Input value={verifyPlanId} onChange={(e) => setVerifyPlanId(e.target.value)} className="bg-muted border-border" /></div>
+          <Button onClick={() => verifyPayment.mutate()} disabled={!signature || !verifyPlanId}>Verificar pago</Button>
         </CardContent>
       </Card>
 
@@ -58,8 +58,8 @@ export default function SubscriptionsPage() {
             <CardContent>
               <div className="text-2xl mb-3">${p.price_usd}</div>
               <div className="flex gap-2">
-                <Button onClick={() => checkout.mutate(p)}>Checkout</Button>
-                <Button variant="secondary" onClick={() => subscribe.mutate(p.id)}>Choose</Button>
+                <Button onClick={() => checkout.mutate(p)}>Pagar</Button>
+                <Button variant="secondary" onClick={() => subscribe.mutate(p.id)}>Elegir</Button>
               </div>
             </CardContent>
           </Card>

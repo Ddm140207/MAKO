@@ -48,7 +48,8 @@ async def test_full_procurement_scenario(client):
     # integrations not configured by default
     integ = await client.get("/api/v1/integrations/status", headers=h)
     assert integ.status_code == 200
-    assert integ.json()["firecrawl"]["configured"] is True
+    from app.core.config import get_settings
+    assert integ.json()["firecrawl"]["configured"] is get_settings().firecrawl_configured
 
 
 @pytest.mark.asyncio
@@ -60,7 +61,7 @@ async def test_configured_adapter_modes(monkeypatch):
     class FakeClient:
         def search(self, q, limit=5):
             return {"results": [{"title": "supplier", "url": "https://example.com"}]}
-        def scrape_url(self, url):
+        def scrape(self, url, **kw):
             return {"markdown": "specs"}
     monkeypatch.setattr(a, "_client", lambda: FakeClient())
     r = a.search("solar")

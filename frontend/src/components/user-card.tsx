@@ -1,0 +1,74 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
+import { clearToken } from "@/lib/api";
+import { useMe } from "@/hooks/use-me";
+import { Sk } from "@/components/ui-kit";
+import { cn } from "@/lib/utils";
+
+function initials(name: string, email: string) {
+  const src = name || email;
+  return src
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+}
+
+/** Who is signed in, with a sign-out button. */
+export default function UserCard({ collapsed }: { collapsed: boolean }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const { name, email, isLoading } = useMe();
+
+  function logout() {
+    clearToken();
+    qc.clear();
+    router.replace("/");
+  }
+
+  const avatar = (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-background">
+      {isLoading ? "" : initials(name, email) || "?"}
+    </span>
+  );
+
+  if (collapsed) {
+    return (
+      <button type="button" onClick={logout} title="Cerrar sesión" aria-label="Cerrar sesión" className="mx-auto flex flex-col items-center gap-2">
+        {avatar}
+        <LogOut size={14} className="text-muted-foreground" />
+      </button>
+    );
+  }
+
+  return (
+    <div className="liquid-glass flex items-center gap-3 rounded-2xl p-2.5">
+      {avatar}
+      <div className="min-w-0 flex-1 leading-tight">
+        {isLoading ? (
+          <div className="space-y-1.5">
+            <Sk className="h-3.5 w-24" />
+            <Sk className="h-3 w-32" />
+          </div>
+        ) : (
+          <>
+            <p className="truncate text-sm font-medium">{name || "Mi cuenta"}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{email}</p>
+          </>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={logout}
+        title="Cerrar sesión"
+        aria-label="Cerrar sesión"
+        className={cn("rounded-lg p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground")}
+      >
+        <LogOut size={15} />
+      </button>
+    </div>
+  );
+}

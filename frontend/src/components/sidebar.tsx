@@ -1,135 +1,154 @@
 "use client";
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-// plain img (next/image optimizer 404s with basePath)
 import { useTheme } from "next-themes";
-import { LayoutDashboard, PlusCircle, ListTodo, Briefcase, Building2, Wallet, BarChart3, ShoppingCart, CheckCircle, Phone, ScrollText, HardDrive, Sun, Moon, PanelLeftClose, PanelLeftOpen, EyeOff } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, Moon, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import GlassUserMenu from "@/components/aicanvas/glass-user-menu";
+import { SECTIONS, sectionFor } from "@/lib/sections";
+import { usePendingApprovals } from "@/components/section-tabs";
+import UserCard from "@/components/user-card";
 
-const groups = [
-  {
-    label: "Workspace",
-    items: [
-      { href: "/new-task", label: "New Task", icon: PlusCircle },
-      { href: "/overview", label: "Overview", icon: LayoutDashboard },
-      { href: "/tasks", label: "Task Center", icon: ListTodo },
-      { href: "/operations", label: "Operations", icon: Briefcase },
-    ],
-  },
-  {
-    label: "Commerce",
-    items: [
-      { href: "/suppliers", label: "Supplier Network", icon: Building2 },
-      { href: "/procurement", label: "Procurement", icon: ShoppingCart },
-      { href: "/approvals", label: "Approvals", icon: CheckCircle },
-      { href: "/calls", label: "Communication", icon: Phone },
-    ],
-  },
-  {
-    label: "Finance",
-    items: [
-      { href: "/treasury", label: "Treasury", icon: Wallet },
-      { href: "/analytics", label: "Analytics", icon: BarChart3 },
-    ],
-  },
-  {
-    label: "System",
-    items: [
-      { href: "/audit", label: "Audit Log", icon: ScrollText },
-      { href: "/storage", label: "Knowledge", icon: HardDrive },
-    ],
-  },
-];
+// next.config.ts uses basePath "/app"; a plain <img> does not add it automatically
+export const LOGO = "/app/assets/mako-logo.png";
 
-interface SidebarProps {
-  collapsed: boolean;
-  hidden: boolean;
-  onToggleCollapsed: () => void;
-  onHide: () => void;
-}
-
-export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }: SidebarProps) {
+/** Logo + sections + user + theme. Shared by the desktop menu and the mobile drawer. */
+function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNavigate?: () => void; onClose?: () => void }) {
   const path = usePathname();
   const { theme, setTheme } = useTheme();
-
-  if (hidden) return null;
+  // the theme is only known in the browser; render the icon after mount to avoid a hydration mismatch
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const current = sectionFor(path);
+  const pending = usePendingApprovals();
 
   return (
-    <aside className={cn("shrink-0 border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200", collapsed ? "w-[72px] p-3" : "w-64 p-4")}>
+    <div className={cn("flex h-full flex-col overflow-y-auto overflow-x-hidden", collapsed ? "p-3" : "p-4")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
-        <div className="flex items-center gap-3">
+        <Link href="/new-task" onClick={onNavigate} className="flex items-center gap-2" aria-label="Inicio de MAKO">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/app/assets/mako-logo.png" alt="MAKO" width={30} height={30} className="rounded h-7 w-auto" />
-          {!collapsed && (
-            <div>
-              <div className="font-semibold tracking-tight">MAKO</div>
-            </div>
-          )}
-        </div>
-        {!collapsed && (
-          <div className="flex items-center gap-1">
-            <button type="button" onClick={onToggleCollapsed} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Collapse sidebar">
-              <PanelLeftClose size={15} />
-            </button>
-            <button type="button" onClick={onHide} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Hide sidebar">
-              <EyeOff size={15} />
-            </button>
-          </div>
+          <img src={LOGO} alt="MAKO" className={cn("w-auto invert transition-all dark:invert-0", collapsed ? "h-8" : "h-9")} />
+          {!collapsed && <span className="text-lg font-semibold tracking-tight">MAKO</span>}
+        </Link>
+        {onClose && (
+          <button type="button" onClick={onClose} aria-label="Cerrar menú" className="rounded-lg p-2 text-muted-foreground hover:bg-foreground/10 hover:text-foreground">
+            <X size={18} />
+          </button>
         )}
       </div>
 
-      {collapsed && (
-        <button type="button" onClick={onToggleCollapsed} className="mx-auto mt-4 block rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Expand sidebar">
-          <PanelLeftOpen size={15} />
-        </button>
-      )}
-
-      {!collapsed && (
-        <div className="mt-4">
-          <GlassUserMenu />
-        </div>
-      )}
-      <nav className="mt-6 flex flex-col gap-5">
-        {groups.map((group) => (
-          <div key={group.label}>
-            {!collapsed && <div className="mb-1 px-3 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{group.label}</div>}
-            <div className="flex flex-col gap-0.5">
-              {group.items.map((it) => {
-                const Icon = it.icon;
-                const active = path === it.href;
-                return (
-                  <Link
-                    key={it.href}
-                    href={it.href}
-                    title={collapsed ? it.label : undefined}
-                    className={cn(
-                      "flex items-center rounded-md py-2 text-sm transition",
-                      collapsed ? "justify-center px-2" : "gap-3 px-3",
-                      active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
-                    )}
-                  >
-                    <Icon size={16} />
-                    {!collapsed && it.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+      <nav className="mt-8 flex flex-col gap-1">
+        {SECTIONS.map((s) => {
+          const Icon = s.icon;
+          const active = current?.key === s.key;
+          return (
+            <Link
+              key={s.key}
+              href={s.href}
+              onClick={onNavigate}
+              title={collapsed ? s.label : undefined}
+              className={cn(
+                "group relative flex items-center rounded-xl py-3 text-sm transition-colors",
+                collapsed ? "justify-center px-2" : "gap-3 px-3",
+                active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {active && <motion.span layoutId={onClose ? "drawer-active" : "sidebar-active"} className="liquid-glass absolute inset-0 rounded-xl" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+              <Icon size={19} className="relative shrink-0 transition-transform duration-200 group-hover:scale-110" />
+              {!collapsed && <span className="relative font-medium">{s.label}</span>}
+              {s.key === "tasks" && pending > 0 && (
+                <span className={cn("rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-semibold text-background", collapsed ? "absolute right-1 top-1" : "relative ml-auto")}>{pending}</span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
 
-      <div className={cn("mt-auto flex items-center text-xs text-muted-foreground", collapsed ? "flex-col gap-2 pt-6" : "justify-between pt-6")}>
-        {!collapsed && <span>From intent to execution.</span>}
+      <div className="mt-auto pt-6">
+        <UserCard collapsed={collapsed} />
+      </div>
+
+      <div className={cn("flex items-center pt-4 text-xs text-muted-foreground", collapsed ? "flex-col gap-2" : "justify-between")}>
+        {!collapsed && <span>De la idea a la acción.</span>}
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           className="rounded-md border border-border p-2 text-foreground hover:bg-accent"
-          aria-label="Toggle theme"
+          aria-label="Cambiar tema"
         >
-          {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+          {!mounted ? <Sun size={14} className="opacity-0" /> : theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </button>
       </div>
-    </aside>
+    </div>
+  );
+}
+
+/** Desktop menu (md and up): collapsible rail with a handle on its edge. */
+export default function Sidebar({ collapsed, onToggleCollapsed }: { collapsed: boolean; onToggleCollapsed: () => void }) {
+  // Ctrl/Cmd + B toggles the menu
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        onToggleCollapsed();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onToggleCollapsed]);
+
+  return (
+    <div className={cn("sticky top-0 z-40 hidden h-screen shrink-0 transition-[width] duration-300 ease-out md:block", collapsed ? "w-[76px]" : "w-60")}>
+      <button
+        type="button"
+        onClick={onToggleCollapsed}
+        title={collapsed ? "Expandir menú (Ctrl+B)" : "Contraer menú (Ctrl+B)"}
+        aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
+        aria-expanded={!collapsed}
+        className="group absolute -right-4 top-8 z-50 flex h-8 w-8 items-center justify-center rounded-full border-2 border-border bg-background text-foreground shadow-lg shadow-foreground/10 transition-all duration-200 hover:scale-110 hover:bg-foreground hover:text-background active:scale-95"
+      >
+        <ChevronLeft size={18} className={cn("transition-transform duration-300", collapsed && "rotate-180")} />
+      </button>
+      <aside className="h-full border-r border-border bg-sidebar text-sidebar-foreground">
+        <MenuBody collapsed={collapsed} />
+      </aside>
+    </div>
+  );
+}
+
+/** Mobile menu (below md): slides in from the left over the page. */
+export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <motion.button
+            type="button"
+            aria-label="Cerrar menú"
+            onClick={onClose}
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          <motion.aside
+            className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-border bg-sidebar text-sidebar-foreground shadow-2xl"
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ type: "spring", stiffness: 380, damping: 38 }}
+          >
+            <MenuBody collapsed={false} onNavigate={onClose} onClose={onClose} />
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
   );
 }

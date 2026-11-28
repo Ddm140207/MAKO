@@ -1,31 +1,40 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { Briefcase } from "lucide-react";
 import { api } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { EmptyState, Item, PageHeader, SkeletonCards, Stagger, StatusPill, timeAgo } from "@/components/ui-kit";
 import type { Operation } from "@/types";
 
 export default function OperationsPage() {
-  const { data } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
-  const ops = Array.isArray(data) ? data : [];
+  const { data, isLoading } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data, refetchInterval: 8000 });
+  const ops: Operation[] = Array.isArray(data) ? data : [];
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Operations</h1>
-        <p className="text-muted-foreground">Ongoing and completed commercial operations.</p>
-      </div>
-      <div className="space-y-3">
-        {ops.map((o: Operation) => (
-          <Card key={o.id} className="bg-card border-border">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base">{o.title}</CardTitle>
-              <Badge variant="secondary">{o.status}</Badge>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">{o.created_at}</CardContent>
-          </Card>
-        ))}
-        {ops.length === 0 && <p className="text-muted-foreground text-sm">No operations yet. Create one from New Task.</p>}
-      </div>
-    </div>
+    <Stagger className="space-y-6">
+      <Item>
+        <PageHeader title="Pedidos" subtitle="Cada solicitud que hiciste, de principio a fin." />
+      </Item>
+      {isLoading ? (
+        <SkeletonCards n={4} />
+      ) : ops.length === 0 ? (
+        <Item>
+          <EmptyState icon={Briefcase} title="Aún no hay pedidos" text="Cuando le pidas algo a MAKO, aparecerá aquí." href="/new-task" cta="Hacer una solicitud" />
+        </Item>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {ops.map((o) => (
+            <Item key={o.id}>
+              <div className="liquid-glass flex h-full flex-col justify-between gap-6 rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
+                <p className="font-medium leading-snug">{o.title}</p>
+                <div className="flex items-center justify-between">
+                  <StatusPill status={o.status} />
+                  <span className="text-xs text-muted-foreground">{timeAgo(o.created_at)}</span>
+                </div>
+              </div>
+            </Item>
+          ))}
+        </div>
+      )}
+    </Stagger>
   );
 }
