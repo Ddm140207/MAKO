@@ -1,0 +1,18 @@
+# MAKO
+
+MAKO is the Autonomous Commerce & Supply Chain Platform. It turns business objectives into executed commercial operations using AI agents.
+
+## Core capabilities
+- Natural language task delegation and autonomous planning
+- Multi-agent orchestration for research, sourcing, negotiation, compliance, logistics, risk, and settlement
+- Firecrawl-powered supplier research and web extraction
+- ElevenLabs-powered voice communication and negotiation
+- Solana USDC payments, balances, transaction verification, and escrow
+- Multi-tenant workspaces, RBAC, invitations, approvals, audit logs, and business knowledge with RAG
+
+## Product
+MAKO is designed for procurement, international sourcing, supplier qualification, negotiation, logistics coordination, and controlled financial settlement.
+
+## Links
+- App: https://mako.it.com/app
+- Repository: https://github.com/Ddm140207/MAKO

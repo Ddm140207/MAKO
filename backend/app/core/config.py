@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "MAKO"
     APP_ENV: str = "development"
-    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001"
     APP_DEBUG: bool = True
     SECRET_KEY: str = "change-me-in-production"
     API_PREFIX: str = "/api/v1"
