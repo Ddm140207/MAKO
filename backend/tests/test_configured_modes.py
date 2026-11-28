@@ -124,7 +124,7 @@ def test_firecrawl_configured_mock(monkeypatch):
     class Fake:
         def search(self, query, limit=5):
             return {"results": [{"title": "supplier", "url": "https://example.com"}]}
-        def scrape_url(self, url):
+        def scrape(self, url, **kw):
             return {"markdown": "hello"}
     monkeypatch.setattr(fc, "_client", lambda: Fake())
     r = fc.search("solar")
@@ -214,3 +214,16 @@ def test_email_service_configured_mock(monkeypatch):
     r = email_mod.send_email("a@b.com", "subj", "<p>hi</p>")
     assert r["configured"] is True
     assert r["id"] == "email123"
+
+def test_firecrawl_scrape_json_uses_schema(monkeypatch):
+    fc = FirecrawlAdapter()
+    monkeypatch.setattr(fc.settings, "FIRECRAWL_API_KEY", "key")
+    seen = {}
+    class Fake:
+        def scrape(self, url, **kw):
+            seen.update(kw)
+            return {"json": {"price": 10}}
+    monkeypatch.setattr(fc, "_client", lambda: Fake())
+    r = fc.scrape_json("https://example.com", {"type": "object"}, prompt="price")
+    assert r["json"] == {"price": 10}
+    assert seen["formats"][0]["type"] == "json"

@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
+import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -69,6 +72,22 @@ export default function LoginPage() {
     }
   }
 
+  async function submitGoogle(credential?: string) {
+    if (!credential) return;
+    setError("");
+    setLoading(true);
+    try {
+      const { data } = await api.post("/api/v1/auth/google", { credential });
+      setToken(data.access_token);
+      router.replace("/new-task");
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { detail?: string } } };
+      setError(e?.response?.data?.detail || "Google sign-in failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-6">
       <Card className="w-full max-w-md bg-card border-border">
@@ -78,6 +97,18 @@ export default function LoginPage() {
           <p className="text-sm text-muted-foreground">The Autonomous Commerce & Supply Chain Platform</p>
         </CardHeader>
         <CardContent>
+          {GOOGLE_CLIENT_ID && (
+            <div className="mb-4">
+              <div className="flex justify-center">
+                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                  <GoogleLogin onSuccess={(r) => submitGoogle(r.credential)} onError={() => setError("Google sign-in failed")} theme="filled_black" shape="rectangular" text="continue_with" />
+                </GoogleOAuthProvider>
+              </div>
+              <div className="flex items-center gap-3 my-4 text-xs text-muted-foreground">
+                <div className="h-px flex-1 bg-border" />or<div className="h-px flex-1 bg-border" />
+              </div>
+            </div>
+          )}
           {mode === "login" ? (
             <form onSubmit={loginForm.handleSubmit(submitLogin)} className="space-y-4">
               <div>

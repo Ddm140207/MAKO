@@ -25,7 +25,7 @@ python -m uvicorn app.main:app --reload
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev   # open http://localhost:3000/app (basePath /app)
 ```
 
 ## Tests
@@ -56,3 +56,11 @@ When not configured, integration endpoints report `configured: false` and do not
 ## Production
 
 Docker Compose: `docker compose -f infra/docker-compose.yml up`.
+
+## Google login
+
+1. Google Cloud Console > APIs & Services > Credentials > Create OAuth client ID > *Web application*.
+2. Authorized JavaScript origins: `http://localhost:3000` (and your production domain).
+3. Put the client ID in `backend/.env` as `GOOGLE_CLIENT_ID` and in `frontend/.env.local` as `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+
+Without these the Google button is hidden and `/auth/google` returns 503.
