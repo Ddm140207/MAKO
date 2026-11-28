@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s | MAKO",
   },
   description:
-    "MAKO turns sourcing intent into executed supply. AI agents research suppliers, negotiate, and settle only after a permitted approval.",
+    "Turn supply chain complexity into coordinated action. Plan, manage, and optimize your operations with agentic AI.",
   keywords: [
     "autonomous commerce",
     "AI procurement",
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
     siteName: "MAKO",
     title: "MAKO | Autonomous Commerce & Supply Chain",
     description:
-      "AI agents that turn sourcing intent into executed supply. Research, negotiate, and settle only after approval.",
+      "Turn supply chain complexity into coordinated action. Plan, manage, and optimize your operations with agentic AI.",
     images: [{ url: "/assets/mako-full.png", width: 1774, height: 887, alt: "MAKO" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "MAKO | Autonomous Commerce & Supply Chain",
-    description: "AI agents that turn sourcing intent into executed supply.",
+    description: "Turn supply chain complexity into coordinated action. Plan, manage, and optimize your operations with agentic AI.",
     images: ["/assets/mako-full.png"],
   },
   robots: {

@@ -3,8 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ChevronDown, Menu, Search, X } from "lucide-react";
 import DotMeshText from "@/components/dot-mesh-text";
+import AppMockup from "@/components/app-mockup";
+import OceanFloor from "@/components/ocean-floor";
+import LogoCarousel from "@/components/logo-carousel";
+import UiverseCard from "@/components/uiverse-card";
 
 const nav = [
   {
@@ -44,46 +49,11 @@ const nav = [
   },
 ];
 
-const threads = [
-  {
-    status: "Quoted · 46 sec",
-    messages: [
-      ["buyer", "Buyer", "Landed cost for 200 industrial panels into Costa Rica?"],
-      ["agent", "MAKO", "Three qualified mills. Best offer is CIF Limón, 18-day lead. Open negotiation?"],
-      ["buyer", "Buyer", "Yes. Hold payment until I approve."],
-    ],
-  },
-  {
-    status: "Escalated · 32 sec",
-    messages: [
-      ["buyer", "Buyer", "The mill just changed the unit price."],
-      ["agent", "MAKO", "Confirmed. New quote is above policy. I paused settlement and opened an approval."],
-      ["buyer", "Buyer", "Good. Don’t wire anything."],
-    ],
-  },
-  {
-    status: "Updated · 52 sec",
-    messages: [
-      ["buyer", "Buyer", "Can we add 40 units to the same vessel?"],
-      ["agent", "MAKO", "Space is open until Friday. I’ll update the reservation and keep the original terms."],
-      ["buyer", "Buyer", "Do it."],
-    ],
-  },
-  {
-    status: "Routed · 18 sec",
-    messages: [
-      ["agent", "MAKO", "The container missed the cutoff. Want a revised handoff?"],
-      ["buyer", "Buyer", "Yes. Keep the same supplier."],
-      ["agent", "MAKO", "Rerouted. Evidence is on the operation. No payment moved."],
-    ],
-  },
-] as const;
-
-const examples = [
-  { image: "/visuals/port.png", kicker: "Sourcing", title: "200 panels. Three mills. One offer worth approving." },
-  { image: "/visuals/call.png", kicker: "Negotiation", title: "Call the supplier. Capture the new price. Stop if it moves." },
-  { image: "/visuals/warehouse.png", kicker: "Logistics", title: "The handoff slipped. Replan it before anyone chases a truck." },
-  { image: "/visuals/solar.png", kicker: "Qualification", title: "Know the manufacturer before a dollar is allowed to move." },
+const examples: { view: "new-task" | "operations" | "procurement" | "treasury"; kicker: string; title: string }[] = [
+  { view: "new-task", kicker: "New task", title: "Describe the outcome. MAKO plans the work." },
+  { view: "operations", kicker: "Operations", title: "Track every operation from intent to settlement." },
+  { view: "procurement", kicker: "Procurement", title: "Qualify suppliers before money moves." },
+  { view: "treasury", kicker: "Treasury", title: "Settle USDC only after approval." },
 ];
 
 const jsonLd = {
@@ -101,7 +71,8 @@ export default function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [openNav, setOpenNav] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
-  const [active, setActive] = useState(0);
+  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
+
   const [slide, setSlide] = useState(0);
 
   useEffect(() => {
@@ -111,30 +82,23 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (media.matches) return;
-    const id = window.setInterval(() => setActive((v) => (v + 1) % threads.length), 5200);
-    return () => window.clearInterval(id);
-  }, []);
-
   const lightHeader = scrolled || mobile || openNav !== null;
 
   return (
-    <main className="bg-[#05070d] text-[#f2efe8]">
+    <main className="text-[#f2efe8]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-black">
         Skip to content
       </a>
 
-      <header
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-          lightHeader ? "border-b border-white/10 bg-[#05070d]/92 backdrop-blur" : "bg-transparent"
-        }`}
-      >
-        <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-5 md:px-8">
+      <header className="fixed inset-x-0 top-4 z-40 px-4 md:px-6">
+        <div
+          className={`mx-auto flex h-[64px] max-w-[1280px] items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.06] px-5 backdrop-blur-xl transition-colors duration-300 md:px-6 ${
+            lightHeader ? "bg-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.25)]" : ""
+          }`}
+        >
           <Link href="/" className="flex items-center gap-2.5" aria-label="MAKO home">
-            <Image src="/assets/mako-logo.png" alt="" width={26} height={26} className="rounded-md" />
+            <Image src="/assets/mako-logo.png" alt="" width={52} height={26} className="rounded-md h-6 w-auto" />
             <span className="text-[15px] font-semibold tracking-tight">MAKO</span>
           </Link>
 
@@ -160,17 +124,27 @@ export default function LandingPage() {
                   onClick={() => setOpenNav(openNav === item.label ? null : item.label)}
                 >
                   {item.label}
-                  <ChevronDown size={14} className={openNav === item.label ? "rotate-180" : ""} />
+                  <motion.span animate={{ rotate: openNav === item.label ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                    <ChevronDown size={14} />
+                  </motion.span>
                 </button>
-                {openNav === item.label && (
-                  <div className="absolute left-0 top-full w-56 rounded-2xl border border-white/10 bg-[#0b1018] p-2 text-[#f2efe8] shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
-                    {item.links.map(([label, href]) => (
-                      <Link key={label} href={href} className="block rounded-xl px-3 py-2.5 text-sm hover:bg-white/8">
-                        {label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
+                <AnimatePresence>
+                  {openNav === item.label && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="absolute left-0 top-full mt-2 w-56 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1018]/95 p-2 text-[#f2efe8] shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+                    >
+                      {item.links.map(([label, href]) => (
+                        <Link key={label} href={href} className="block rounded-xl px-3 py-2.5 text-sm transition hover:bg-white/8">
+                          {label}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </nav>
@@ -187,39 +161,76 @@ export default function LandingPage() {
             </button>
           </div>
         </div>
-        {mobile && (
-          <div className="border-t border-white/10 bg-[#05070d] px-5 py-4 lg:hidden">
-            <button className="mb-4 flex w-full items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-sm text-white/70">
-              <Search size={14} /> Search
-            </button>
-            {nav.map((item) => (
-              <div key={item.label} className="border-b border-white/8 py-3">
-                <div className="text-xs uppercase tracking-[0.16em] text-white/70">{item.label}</div>
-                <div className="mt-2 grid gap-1">
-                  {item.links.map(([label, href]) => (
-                    <Link key={label} href={href} onClick={() => setMobile(false)} className="py-1.5 text-sm">
-                      {label}
-                    </Link>
-                  ))}
-                </div>
+        <AnimatePresence>
+          {mobile && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="mx-auto mt-2 max-w-[1280px] overflow-hidden rounded-2xl border border-white/10 bg-[#0b1018]/95 backdrop-blur-xl lg:hidden"
+            >
+              <div className="px-5 py-4">
+                <button className="mb-4 flex w-full items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-sm text-white/70">
+                  <Search size={14} /> Search
+                </button>
+                {nav.map((item) => {
+                  const isOpen = openMobileGroup === item.label;
+                  return (
+                    <div key={item.label} className="border-b border-white/8 last:border-b-0">
+                      <button
+                        className="flex w-full items-center justify-between py-3 text-sm text-white/90"
+                        onClick={() => setOpenMobileGroup(isOpen ? null : item.label)}
+                      >
+                        <span className="font-medium">{item.label}</span>
+                        <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                          <ChevronDown size={14} />
+                        </motion.span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25, ease: "easeOut" }}
+                            className="overflow-hidden"
+                          >
+                            <div className="grid gap-1 pb-3 pl-2">
+                              {item.links.map(([label, href]) => (
+                                <Link
+                                  key={label}
+                                  href={href}
+                                  onClick={() => setMobile(false)}
+                                  className="rounded-lg px-3 py-2 text-sm text-white/70 transition hover:bg-white/8 hover:text-white"
+                                >
+                                  {label}
+                                </Link>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
-      <section id="content" className="relative min-h-[100svh] overflow-hidden bg-[#05070d]">
-        <Image src="/visuals/hero-ocean.png" alt="" fill priority className="hero-drift object-cover object-center opacity-70" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,13,0.35)_0%,rgba(5,7,13,0.85)_100%)]" />
+      <section id="content" className="relative min-h-[100svh] overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(37,99,235,0.18),transparent_60%)]" />
         <div className="relative mx-auto flex min-h-[100svh] max-w-[1280px] flex-col justify-center px-5 pb-16 pt-28 md:px-8">
-          <div className="max-w-[900px]">
-            <DotMeshText className="mb-6" />
-            <h1 className="sr-only">MAKO — AI agents that turn sourcing intent into executed supply.</h1>
-            <p className="max-w-[58ch] text-lg leading-7 text-white/70 md:text-xl">
-              Turn sourcing intent into executed supply. Research, negotiate, and settle only after a permitted approval.
+          <div className="mx-auto max-w-[1100px] text-center">
+            <DotMeshText className="mb-8" />
+            <h1 className="sr-only">MAKO — Turn supply chain complexity into coordinated action.</h1>
+            <p className="mx-auto max-w-[58ch] text-lg leading-7 text-white/70 md:text-xl">
+              Turn supply chain complexity into coordinated action. Plan, manage, and optimize your operations with agentic AI.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="#platform" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-[#05070d] transition hover:bg-white/90">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="#platform" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition hover:bg-white/90">
                 Explore the platform <ArrowRight size={15} />
               </Link>
               <Link href="/app" className="rounded-full border border-white/25 px-5 py-3 text-sm text-white transition hover:bg-white/8">
@@ -227,20 +238,14 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className="mt-12 w-full max-w-[420px]">
-            <ChatStage active={active} onSelect={setActive} />
+          <div className="mt-12 mx-auto w-full max-w-[900px]">
+            <AppMockup view="new-task" className="shadow-[0_40px_120px_rgba(0,0,0,0.6)]" />
           </div>
         </div>
       </section>
 
-      <section aria-label="Integrations" className="border-b border-white/8 bg-[#05070d]">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-          {["Firecrawl", "ElevenLabs", "Solana", "OpenRouter", "Whisper", "Resend"].map((name) => (
-            <div key={name} className="flex h-20 items-center justify-center border-r border-white/8 px-4 text-center text-[13px] tracking-[0.02em] text-white/70 last:border-r-0">
-              {name}
-            </div>
-          ))}
-        </div>
+      <section aria-label="Integrations" className="border-b border-white/8 py-10">
+        <LogoCarousel />
       </section>
 
       <section id="difference" className="mx-auto max-w-[1280px] px-5 py-24 md:px-8 md:py-32">
@@ -258,7 +263,7 @@ export default function LandingPage() {
               {visual}
               <div className="p-7">
                 <h3 className="text-[22px] font-medium tracking-[-0.03em]">{title as string}</h3>
-                <p className="mt-3 text-[15px] leading-7 text-white/65">{text as string}</p>
+                <p className="mt-3 text-[15px] leading-7 text-white/70">{text as string}</p>
               </div>
             </article>
           ))}
@@ -273,19 +278,22 @@ export default function LandingPage() {
               One workspace across the commercial lifecycle.
             </h2>
           </div>
-          <p className="max-w-md text-lg leading-8 text-white/65">
+          <p className="max-w-md text-lg leading-8 text-white/70">
             Research, voice, approvals, and settlement stay connected. A reliable operation starts as a prompt.
           </p>
         </div>
-        <div className="relative mt-12 aspect-[16/9] overflow-hidden rounded-[32px] border border-white/10 bg-[#0b1018]">
-          <Image src="/visuals/platform.png" alt="Dark glass operations panel over open water" fill className="object-cover" />
+        <div className="mt-12">
+          <AppMockup view="new-task" />
         </div>
-        <div className="mt-5 grid overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] md:grid-cols-5">
-          {["Discover", "Qualify", "Negotiate", "Approve", "Settle"].map((step, index) => (
-            <div key={step} className="flex items-center gap-3 border-b border-white/8 px-5 py-6 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0">
-              <span className="text-xs text-white/70">0{index + 1}</span>
-              <span className="text-sm font-medium">{step}</span>
-            </div>
+        <div className="mt-5 grid gap-4 md:grid-cols-5">
+          {[
+            ["discover", "Discover", "Find and qualify suppliers worldwide."],
+            ["qualify", "Qualify", "Score manufacturers before contact."],
+            ["negotiate", "Negotiate", "Voice calls and structured offers."],
+            ["approve", "Approve", "Human sign-off on consequential actions."],
+            ["settle", "Settle", "USDC transfer only after approval."],
+          ].map(([slug, step, desc], index) => (
+            <UiverseCard key={step} title={`0${index + 1} · ${step}`} subtitle={desc} href={`/platform/${slug}`} />
           ))}
         </div>
       </section>
@@ -303,16 +311,15 @@ export default function LandingPage() {
           </div>
         </div>
         <div className="mt-10 overflow-hidden">
-          <div className="flex gap-4 transition-transform duration-500" style={{ transform: `translateX(-${slide * 78}%)` }}>
+          <div className="flex gap-4 transition-transform duration-500" style={{ transform: `translateX(-${slide * 52}%)` }}>
             {examples.map((item) => (
-              <article key={item.title} className="relative h-[460px] w-[86%] shrink-0 overflow-hidden rounded-[28px] md:w-[42%]">
-                <Image src={item.image} alt="" fill className="object-cover" />
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1),rgba(0,0,0,0.78))]" />
-                <div className="absolute inset-x-0 bottom-0 p-7 text-white">
-                  <div className="text-xs uppercase tracking-[0.16em] text-white/80">{item.kicker}</div>
-                  <p className="mt-3 max-w-[18ch] text-2xl font-medium leading-tight tracking-[-0.03em]">{item.title}</p>
+              <div key={item.title} className="w-[86%] shrink-0 md:w-[46%]">
+                <AppMockup view={item.view} />
+                <div className="mt-4 px-1">
+                  <div className="text-xs uppercase tracking-[0.16em] text-white/70">{item.kicker}</div>
+                  <p className="mt-2 text-lg font-medium tracking-[-0.02em]">{item.title}</p>
                 </div>
-              </article>
+              </div>
             ))}
           </div>
         </div>
@@ -327,33 +334,37 @@ export default function LandingPage() {
             “A completed payment is not a story the model tells. It is a signature the workspace can show.”
           </p>
           <footer className="mt-8 flex items-center gap-3 text-sm text-white/70">
-            <Image src="/assets/mako-logo.png" alt="" width={36} height={36} className="rounded-full" />
+            <Image src="/assets/mako-logo.png" alt="" width={72} height={36} className="rounded-full h-9 w-auto" />
             <span>MAKO · Operating principle</span>
           </footer>
         </blockquote>
       </section>
 
-      <section id="security" className="border-y border-white/8 bg-[#070a12]">
+      <section id="security" className="border-y border-white/8 bg-[#050b1a]/60 backdrop-blur-sm">
         <div className="mx-auto max-w-[1280px] px-5 py-24 md:px-8">
           <h2 className="max-w-[12ch] text-4xl font-medium tracking-[-0.04em] md:text-6xl">Permissioned by design.</h2>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-white/65">
+          <p className="mt-5 max-w-xl text-lg leading-8 text-white/70">
             Workspaces, roles, and approvals stay in the path of every consequential action. If a provider is not connected, MAKO says so.
           </p>
-          <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[28px] border border-white/10 bg-white/8 md:grid-cols-3 lg:grid-cols-6">
-            {["Workspaces", "Roles", "Approvals", "Audit trail", "Escrow", "Solana policy"].map((item) => (
-              <div key={item} className="bg-[#070a12] px-4 py-8 text-center text-sm font-medium text-white/70">
-                {item}
-              </div>
+          <div className="mt-12 grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+            {[
+              ["workspaces", "Workspaces", "Tenant isolation per organization."],
+              ["roles", "Roles", "RBAC for every action."],
+              ["approvals", "Approvals", "Human sign-off before money moves."],
+              ["audit-trail", "Audit trail", "Every tool call recorded."],
+              ["escrow", "Escrow", "Funds held until conditions met."],
+              ["solana-policy", "Solana policy", "USDC transfers inside workspace rules."],
+            ].map(([slug, item, desc]) => (
+              <UiverseCard key={item} title={item} subtitle={desc} href={`/security/${slug}`} />
             ))}
           </div>
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-[#05070d]">
-        <Image src="/visuals/hero-ocean.png" alt="" fill className="object-cover opacity-40" />
-        <div className="absolute inset-0 bg-black/55" />
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(37,99,235,0.18),transparent_60%)]" />
         <div className="relative mx-auto max-w-[1280px] px-5 py-28 md:px-8">
-          <h2 className="max-w-[12ch] text-5xl font-medium tracking-[-0.045em] md:text-7xl">Open the workspace.</h2>
+          <h2 className="max-w-[12ch] text-5xl font-medium tracking-[-0.045em] md:text-7xl">Supply Chain, without the complexity.</h2>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/app" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-[#05070d]">
               Open app <ArrowRight size={15} />
@@ -365,18 +376,19 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <OceanFloor />
       <footer className="border-t border-white/8 px-5 py-14 md:px-8">
         <div className="mx-auto grid max-w-[1280px] gap-10 md:grid-cols-[1.2fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <Image src="/assets/mako-logo.png" alt="" width={28} height={28} className="rounded-md" />
+              <Image src="/assets/mako-logo.png" alt="" width={56} height={28} className="rounded-md h-7 w-auto" />
               <span className="font-semibold">MAKO</span>
             </div>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">Autonomous commerce and supply chain. From intent to an approval you can inspect.</p>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">Supply Chain, without the complexity.</p>
           </div>
           <FooterCol title="Platform" links={[["Research", "#platform"], ["Negotiation", "#work"], ["Security", "#security"], ["App", "/app"]]} />
           <FooterCol title="Product" links={[["New task", "/app/new-task"], ["Procurement", "/app/procurement"], ["Treasury", "/app/treasury"], ["Audit", "/app/audit"]]} />
-          <FooterCol title="Company" links={[["GitHub", "https://github.com/Ddm140207/MAKO"], ["llms.txt", "/llms.txt"], ["Login", "/app"]]} />
+          <FooterCol title="Company" links={[["GitHub", "https://github.com/Ddm140207/MAKO"], ["Terms", "/terms"], ["Privacy", "/privacy"], ["llms.txt", "/llms.txt"], ["Login", "/app"]]} />
         </div>
         <div className="mx-auto mt-12 flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/8 pt-6 text-xs text-white/70">
           <span>MAKO · Autonomous Commerce & Supply Chain</span>
@@ -398,45 +410,6 @@ function FooterCol({ title, links }: { title: string; links: string[][] }) {
           </Link>
         ))}
       </div>
-    </div>
-  );
-}
-
-function ChatStage({ active, onSelect }: { active: number; onSelect: (index: number) => void }) {
-  return (
-    <div className="relative h-[420px] w-full">
-      {threads.map((thread, index) => {
-        const offset = (index - active + threads.length) % threads.length;
-        const visible = offset < 3;
-        return (
-          <button
-            key={thread.status}
-            onClick={() => onSelect(index)}
-            className="absolute right-0 top-0 w-[min(100%,380px)] rounded-[28px] border border-white/12 bg-white/[0.06] p-4 text-left shadow-[0_30px_80px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all duration-700"
-            style={{
-              transform: `translate(${offset * 22}px, ${offset * 26}px) scale(${1 - offset * 0.04})`,
-              opacity: visible ? 1 - offset * 0.3 : 0,
-              zIndex: 10 - offset,
-              pointerEvents: offset === 0 ? "auto" : "none",
-            }}
-            aria-hidden={offset !== 0}
-            tabIndex={offset === 0 ? 0 : -1}
-          >
-            <div className="space-y-3">
-              {thread.messages.map(([who, speaker, text]) => (
-                <div key={text} className={who === "agent" ? "rounded-2xl bg-[#0b1018] p-3.5 text-white" : "rounded-2xl bg-white/10 p-3.5 text-white"}>
-                  <div className="mb-1 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] opacity-70">
-                    {who === "agent" && <span className="h-2.5 w-2.5 rounded-full bg-[radial-gradient(circle_at_30%_30%,#dbeafe,#2563eb_55%,#1e3a8a)]" />}
-                    {speaker}
-                  </div>
-                  <p className="text-sm leading-5">{text}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-3 rounded-full bg-white/10 px-3 py-2 text-xs text-white">{thread.status}</div>
-          </button>
-        );
-      })}
     </div>
   );
 }

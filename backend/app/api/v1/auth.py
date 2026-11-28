@@ -91,3 +91,107 @@ async def update_profile(req: ProfileUpdate, db: AsyncSession = Depends(get_db),
     await db.commit()
     await db.refresh(user)
     return UserOut(id=user.id, email=user.email, full_name=user.full_name)
+
+
+@router.get("/google/login")
+async def google_login():
+    import secrets
+    from urllib.parse import urlencode
+    settings = get_settings() if False else None
+    from app.core.config import get_settings
+    s = get_settings()
+    if not s.GOOGLE_CLIENT_ID:
+        raise HTTPException(503, "Google OAuth not configured")
+    state = secrets.token_urlsafe(24)
+    params = {
+        "client_id": s.GOOGLE_CLIENT_ID,
+        "redirect_uri": s.GOOGLE_REDIRECT_URI,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "access_type": "offline",
+        "prompt": "consent",
+        "state": state,
+    }
+    url = "https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(params)
+    from fastapi.responses import RedirectResponse
+    resp = RedirectResponse(url=url, status_code=302)
+    resp.set_cookie("mako_oauth_state", state, httponly=True, samesite="lax", max_age=600)
+    return resp
+
+
+@router.get("/google/callback")
+async def google_callback(code: str = None, state: str = None, error: str = None, request: Request = None, db: AsyncSession = Depends(get_db)):
+    from fastapi.responses import RedirectResponse
+    from app.core.config import get_settings
+    s = get_settings()
+    if error:
+        return RedirectResponse(url=f"{s.FRONTEND_URL}?oauth_error={error}", status_code=302)
+    if not code:
+        raise HTTPException(400, "Missing code")
+    cookie_state = request.cookies.get("mako_oauth_state") if request else None
+    if not state or not cookie_state or state != cookie_state:
+        raise HTTPException(400, "Invalid state")
+
+    # exchange code for tokens
+    import httpx
+    async with httpx.AsyncClient() as client:
+        token_resp = await client.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "code": code,
+                "client_id": s.GOOGLE_CLIENT_ID,
+                "client_secret": s.GOOGLE_CLIENT_SECRET,
+                "redirect_uri": s.GOOGLE_REDIRECT_URI,
+                "grant_type": "authorization_code",
+            },
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        if token_resp.status_code != 200:
+            raise HTTPException(400, "Token exchange failed")
+        tokens = token_resp.json()
+        access_token = tokens.get("access_token")
+        userinfo_resp = await client.get(
+            "https://openidconnect.googleapis.com/v1/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        if userinfo_resp.status_code != 200:
+            raise HTTPException(400, "Failed to fetch user info")
+        info = userinfo_resp.json()
+
+    email = info.get("email")
+    full_name = info.get("name") or email
+    if not email:
+        raise HTTPException(400, "No email from Google")
+
+    # find or create user
+    res = await db.execute(select(User).where(User.email == email))
+    user = res.scalar_one_or_none()
+    if user is None:
+        user = User(email=email, full_name=full_name, hashed_password=hash_password(__import__("secrets").token_urlsafe(32)))
+        db.add(user)
+        await db.flush()
+        org = Organization(name=full_name or email, slug=slugify(full_name or email) + "-" + __import__("uuid").uuid4().hex[:6])
+        db.add(org)
+        await db.flush()
+        mem = Membership(user_id=user.id, organization_id=org.id, role=Role.owner)
+        db.add(mem)
+        ws = Workspace(organization_id=org.id, name="Default", slug="default")
+        db.add(ws)
+        await db.flush()
+        await record_audit(db, ws.id, str(user.id), "workspace.created", str(ws.id), {"organization": org.name, "provider": "google"})
+        await db.commit()
+
+    # issue token
+    mres = await db.execute(select(Membership).where(Membership.user_id == user.id))
+    mem = mres.scalars().first()
+    org_id = str(mem.organization_id) if mem else None
+    ws_id = None
+    if mem:
+        wres = await db.execute(select(Workspace).where(Workspace.organization_id == mem.organization_id))
+        ws = wres.scalars().first()
+        ws_id = str(ws.id) if ws else None
+    token = create_access_token(str(user.id), extra={"org_id": org_id, "ws_id": ws_id, "role": (mem.role.value if mem else "viewer")})
+    redirect_url = f"{s.FRONTEND_URL}?access_token={token}"
+    resp = RedirectResponse(url=redirect_url, status_code=302)
+    resp.delete_cookie("mako_oauth_state")
+    return resp

@@ -3,6 +3,7 @@ import { useState } from "react";
 import Sidebar from "@/components/sidebar";
 import EventStream from "@/components/event-stream";
 import NotificationBell from "@/components/notification-bell";
+
 import { motion } from "framer-motion";
 import { PanelLeftOpen } from "lucide-react";
 
@@ -26,6 +27,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         )}
         <div className="sticky top-0 z-30 -mx-6 -mt-6 mb-6 flex h-14 items-center justify-end border-b border-transparent bg-background/80 px-6 backdrop-blur md:-mx-8 md:-mt-8 md:px-8">
           <NotificationBell />
+          {/* <GlassUserMenu /> */}
         </div>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className={hidden ? "pt-10" : ""}>
           {children}

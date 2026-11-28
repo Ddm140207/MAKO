@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Image from "next/image";
+// plain img (next/image optimizer 404s with basePath)
 import { useTheme } from "next-themes";
-import { LayoutDashboard, PlusCircle, ListTodo, Briefcase, Building2, Wallet, BarChart3, Settings, ShoppingCart, CheckCircle, Phone, ScrollText, HardDrive, Sun, Moon, PanelLeftClose, PanelLeftOpen, EyeOff } from "lucide-react";
+import { LayoutDashboard, PlusCircle, ListTodo, Briefcase, Building2, Wallet, BarChart3, ShoppingCart, CheckCircle, Phone, ScrollText, HardDrive, Sun, Moon, PanelLeftClose, PanelLeftOpen, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import GlassUserMenu from "@/components/aicanvas/glass-user-menu";
 
 const groups = [
   {
@@ -37,7 +38,6 @@ const groups = [
     items: [
       { href: "/audit", label: "Audit Log", icon: ScrollText },
       { href: "/storage", label: "Knowledge", icon: HardDrive },
-      { href: "/settings", label: "Settings", icon: Settings },
     ],
   },
 ];
@@ -59,7 +59,8 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
     <aside className={cn("shrink-0 border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200", collapsed ? "w-[72px] p-3" : "w-64 p-4")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
         <div className="flex items-center gap-3">
-          <Image src="/assets/mako-logo.png" alt="MAKO" width={30} height={30} className="rounded" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/app/assets/mako-logo.png" alt="MAKO" width={30} height={30} className="rounded h-7 w-auto" />
           {!collapsed && (
             <div>
               <div className="font-semibold tracking-tight">MAKO</div>
@@ -84,6 +85,11 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
         </button>
       )}
 
+      {!collapsed && (
+        <div className="mt-4">
+          <GlassUserMenu />
+        </div>
+      )}
       <nav className="mt-6 flex flex-col gap-5">
         {groups.map((group) => (
           <div key={group.label}>
