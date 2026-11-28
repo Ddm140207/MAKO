@@ -1,46 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Image from "next/image";
 import { useTheme } from "next-themes";
-import { LayoutDashboard, PlusCircle, ListTodo, Briefcase, Building2, Wallet, BarChart3, Settings, ShoppingCart, CheckCircle, Phone, ScrollText, HardDrive, Sun, Moon, PanelLeftClose, PanelLeftOpen, EyeOff } from "lucide-react";
+import { motion } from "framer-motion";
+import { Sun, Moon, PanelLeftClose, PanelLeftOpen, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SECTIONS, sectionFor } from "@/lib/sections";
+import { usePendingApprovals } from "@/components/section-tabs";
 
-const groups = [
-  {
-    label: "Workspace",
-    items: [
-      { href: "/new-task", label: "New Task", icon: PlusCircle },
-      { href: "/overview", label: "Overview", icon: LayoutDashboard },
-      { href: "/tasks", label: "Task Center", icon: ListTodo },
-      { href: "/operations", label: "Operations", icon: Briefcase },
-    ],
-  },
-  {
-    label: "Commerce",
-    items: [
-      { href: "/suppliers", label: "Supplier Network", icon: Building2 },
-      { href: "/procurement", label: "Procurement", icon: ShoppingCart },
-      { href: "/approvals", label: "Approvals", icon: CheckCircle },
-      { href: "/calls", label: "Communication", icon: Phone },
-    ],
-  },
-  {
-    label: "Finance",
-    items: [
-      { href: "/treasury", label: "Treasury", icon: Wallet },
-      { href: "/analytics", label: "Analytics", icon: BarChart3 },
-    ],
-  },
-  {
-    label: "System",
-    items: [
-      { href: "/audit", label: "Audit Log", icon: ScrollText },
-      { href: "/storage", label: "Knowledge", icon: HardDrive },
-      { href: "/settings", label: "Settings", icon: Settings },
-    ],
-  },
-];
+// next.config.ts uses basePath "/app"; a plain <img> does not add it automatically
+const LOGO = "/app/assets/mako-logo.png";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -52,20 +21,19 @@ interface SidebarProps {
 export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }: SidebarProps) {
   const path = usePathname();
   const { theme, setTheme } = useTheme();
+  const current = sectionFor(path);
+  const pending = usePendingApprovals();
 
   if (hidden) return null;
 
   return (
-    <aside className={cn("shrink-0 border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200", collapsed ? "w-[72px] p-3" : "w-64 p-4")}>
+    <aside className={cn("flex shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground transition-all duration-200", collapsed ? "w-[72px] p-3" : "w-60 p-4")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
-        <div className="flex items-center gap-3">
-          <Image src="/assets/mako-logo.png" alt="MAKO" width={30} height={30} className="rounded" />
-          {!collapsed && (
-            <div>
-              <div className="font-semibold tracking-tight">MAKO</div>
-            </div>
-          )}
-        </div>
+        <Link href="/new-task" className="flex items-center gap-2" aria-label="MAKO home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO} alt="MAKO" className={cn("h-9 w-auto invert dark:invert-0", collapsed && "h-8")} />
+          {!collapsed && <span className="text-lg font-semibold tracking-tight">MAKO</span>}
+        </Link>
         {!collapsed && (
           <div className="flex items-center gap-1">
             <button type="button" onClick={onToggleCollapsed} className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Collapse sidebar">
@@ -84,36 +52,38 @@ export default function Sidebar({ collapsed, hidden, onToggleCollapsed, onHide }
         </button>
       )}
 
-      <nav className="mt-6 flex flex-col gap-5">
-        {groups.map((group) => (
-          <div key={group.label}>
-            {!collapsed && <div className="mb-1 px-3 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{group.label}</div>}
-            <div className="flex flex-col gap-0.5">
-              {group.items.map((it) => {
-                const Icon = it.icon;
-                const active = path === it.href;
-                return (
-                  <Link
-                    key={it.href}
-                    href={it.href}
-                    title={collapsed ? it.label : undefined}
-                    className={cn(
-                      "flex items-center rounded-md py-2 text-sm transition",
-                      collapsed ? "justify-center px-2" : "gap-3 px-3",
-                      active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
-                    )}
-                  >
-                    <Icon size={16} />
-                    {!collapsed && it.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+      <nav className="mt-8 flex flex-col gap-1">
+        {SECTIONS.map((s) => {
+          const Icon = s.icon;
+          const active = current?.key === s.key;
+          return (
+            <Link
+              key={s.key}
+              href={s.href}
+              title={collapsed ? s.label : undefined}
+              className={cn(
+                "group relative flex items-center rounded-xl py-2.5 text-sm transition-colors",
+                collapsed ? "justify-center px-2" : "gap-3 px-3",
+                active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {active && <motion.span layoutId="sidebar-active" className="liquid-glass absolute inset-0 rounded-xl" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+              <Icon size={18} className="relative transition-transform duration-200 group-hover:scale-110" />
+              {!collapsed && (
+                <span className="relative flex flex-col leading-tight">
+                  <span className="font-medium">{s.label}</span>
+                  <span className="text-[11px] font-normal text-muted-foreground">{s.hint}</span>
+                </span>
+              )}
+              {s.key === "tasks" && pending > 0 && (
+                <span className={cn("relative rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-semibold text-background", collapsed ? "absolute right-1 top-1" : "ml-auto")}>{pending}</span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
 
-      <div className={cn("mt-auto flex items-center text-xs text-muted-foreground", collapsed ? "flex-col gap-2 pt-6" : "justify-between pt-6")}>
+      <div className={cn("mt-auto flex items-center pt-6 text-xs text-muted-foreground", collapsed ? "flex-col gap-2" : "justify-between")}>
         {!collapsed && <span>From intent to execution.</span>}
         <button
           type="button"

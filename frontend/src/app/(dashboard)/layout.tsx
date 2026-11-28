@@ -3,6 +3,7 @@ import { useState } from "react";
 import Sidebar from "@/components/sidebar";
 import EventStream from "@/components/event-stream";
 import NotificationBell from "@/components/notification-bell";
+import SectionTabs from "@/components/section-tabs";
 import { motion } from "framer-motion";
 import { PanelLeftOpen } from "lucide-react";
 
@@ -28,6 +29,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <NotificationBell />
         </div>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className={hidden ? "pt-10" : ""}>
+          <SectionTabs />
           {children}
         </motion.div>
       </main>
