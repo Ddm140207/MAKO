@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,6 +40,15 @@ const FEATURES = [
 ];
 
 const ROTATING = ["la ejecución.", "la negociación.", "la compra.", "el pago."];
+
+// Google button width follows the screen so it never overflows on small phones
+const subscribeResize = (cb: () => void) => {
+  window.addEventListener("resize", cb);
+  return () => window.removeEventListener("resize", cb);
+};
+function useGoogleWidth() {
+  return useSyncExternalStore(subscribeResize, () => Math.max(220, Math.min(336, window.innerWidth - 96)), () => 336);
+}
 
 /** Words that slide up one by one. */
 function RevealWords({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
@@ -148,6 +157,7 @@ export default function LoginPage() {
   const router = useRouter();
   const reduce = useReducedMotion();
   const { resolvedTheme } = useTheme();
+  const googleWidth = useGoogleWidth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -255,9 +265,9 @@ export default function LoginPage() {
       </aside>
 
       {/* Form panel */}
-      <main className="relative flex items-center justify-center p-6">
+      <main className="relative flex items-center justify-center p-4 sm:p-6">
         <motion.div
-          className="liquid-glass w-full max-w-md rounded-3xl p-8"
+          className="liquid-glass w-full max-w-md rounded-3xl p-5 sm:p-8"
           initial={reduce ? false : { opacity: 0, y: 32, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
@@ -301,7 +311,7 @@ export default function LoginPage() {
                     shape="pill"
                     size="large"
                     text="continue_with"
-                    width="336"
+                    width={String(googleWidth)}
                   />
                 </GoogleOAuthProvider>
               </motion.div>

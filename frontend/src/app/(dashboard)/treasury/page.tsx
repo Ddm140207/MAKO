@@ -84,7 +84,7 @@ export default function TreasuryPage() {
               <CircleDollarSign className="h-4 w-4" />
             </div>
             <div>
-              <div className="text-5xl font-semibold tabular-nums tracking-tight">
+              <div className="text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
                 {loadingWallets ? <Sk className="inline-block h-12 w-48 align-middle" /> : <CountUp value={total} decimals={2} />} <span className="text-2xl text-muted-foreground">USDC</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
