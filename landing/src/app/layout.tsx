@@ -24,6 +24,11 @@ export const metadata: Metadata = {
     "ElevenLabs",
     "Solana USDC",
     "procurement automation",
+    "agentic commerce",
+    "supplier negotiation",
+    "landed cost",
+    "USDC settlement",
+    "MAKO",
   ],
   authors: [{ name: "MAKO" }],
   creator: "MAKO",
@@ -41,7 +46,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "MAKO | Autonomous Commerce & Supply Chain",
-    description: "From business intent to autonomous execution.",
+    description: "AI agents that turn sourcing intent into executed supply.",
     images: ["/assets/mako-full.png"],
   },
   robots: {
@@ -58,7 +63,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} scroll-smooth`}>
-      <body className="min-h-screen bg-[#f4f1eb] text-[#161513] antialiased">{children}</body>
+      <body className="min-h-screen bg-[#05070d] text-[#f2efe8] antialiased">{children}</body>
     </html>
   );
 }

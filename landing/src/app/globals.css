@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f4f1eb;
-  --ink: #161513;
-  --muted: #4e4943;
-  --line: rgba(22, 21, 19, 0.1);
-  --background: var(--paper);
+  --bg: #05070d;
+  --ink: #f2efe8;
+  --muted: #a7a195;
+  --line: rgba(242, 239, 232, 0.12);
+  --panel: rgba(242, 239, 232, 0.04);
+  --background: var(--bg);
   --foreground: var(--ink);
 }
 
@@ -18,17 +19,18 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 ::selection {
-  background: #161513;
-  color: #f4f1eb;
+  background: #f2efe8;
+  color: #05070d;
 }
 
 @keyframes drift {
