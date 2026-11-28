@@ -20,7 +20,7 @@ export default function SectionTabs() {
   if (!section || section.tabs.length < 2) return null;
 
   return (
-    <nav className="mb-6 flex gap-1 overflow-x-auto border-b border-border" aria-label={section.label}>
+    <nav className="mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border" aria-label={section.label}>
       {section.tabs.map((t) => {
         const active = path === t.href || path.startsWith(t.href + "/");
         return (

@@ -1,73 +1,130 @@
 "use client";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { AnimatePresence, motion } from "framer-motion";
+import { BadgeCheck, Building2, ExternalLink, Plus } from "lucide-react";
 import { api } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { EmptyState, Item, PageHeader, Panel, Stagger } from "@/components/ui-kit";
 import type { Supplier } from "@/types";
 
-const supplierSchema = z.object({
-  name: z.string().min(1),
+const schema = z.object({
+  name: z.string().min(1, "Enter a name"),
   country: z.string().optional(),
   website: z.string().optional(),
 });
-
-type SupplierForm = z.infer<typeof supplierSchema>;
+type FormValues = z.infer<typeof schema>;
 
 export default function SuppliersPage() {
   const qc = useQueryClient();
+  const [adding, setAdding] = useState(false);
   const { data } = useQuery({ queryKey: ["suppliers"], queryFn: async () => (await api.get("/api/v1/suppliers")).data });
-  const suppliers = Array.isArray(data) ? data : [];
-
-  const form = useForm<SupplierForm>({ resolver: zodResolver(supplierSchema), defaultValues: { name: "", country: "", website: "" } });
+  const suppliers: Supplier[] = Array.isArray(data) ? data : [];
+  const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { name: "", country: "", website: "" } });
 
   const create = useMutation({
-    mutationFn: async (values: SupplierForm) => api.post("/api/v1/suppliers", values),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["suppliers"] }); form.reset(); },
+    mutationFn: async (v: FormValues) => api.post("/api/v1/suppliers", v),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["suppliers"] });
+      form.reset();
+      setAdding(false);
+    },
   });
-
-  const qualify = useMutation({
+  const verify = useMutation({
     mutationFn: async (id: string) => api.patch(`/api/v1/suppliers/${id}/qualify`, { verified: true }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["suppliers"] }),
   });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Supplier Network</h1>
-        <p className="text-muted-foreground">Suppliers, research results, offers and commercial relationships.</p>
-      </div>
-      <Card className="bg-card border-border">
-        <CardHeader><CardTitle>Add Supplier</CardTitle></CardHeader>
-        <CardContent>
-          <form onSubmit={form.handleSubmit((values) => create.mutate(values))} className="flex gap-3 items-end flex-wrap">
-            <div className="space-y-2"><Label>Name</Label><Input {...form.register("name")} className="bg-muted border-border" /></div>
-            <div className="space-y-2"><Label>Country</Label><Input {...form.register("country")} className="bg-muted border-border" /></div>
-            <div className="space-y-2"><Label>Website</Label><Input {...form.register("website")} className="bg-muted border-border" /></div>
-            <Button type="submit" disabled={create.isPending}>Add</Button>
-          </form>
-        </CardContent>
-      </Card>
-      <div className="space-y-2">
-        {suppliers.map((s: Supplier) => (
-          <Card key={s.id} className="bg-card border-border">
-            <CardContent className="py-4 flex justify-between">
-              <div>
-                <div className="font-medium">{s.name}</div>
-                <div className="text-sm text-muted-foreground">{s.country} {s.website}</div>
+    <Stagger className="space-y-6">
+      <Item>
+        <PageHeader
+          title="Suppliers"
+          subtitle="The companies MAKO can buy from. It finds them for you, and you can add your own."
+          action={
+            <Button className="gap-2" onClick={() => setAdding((v) => !v)}>
+              <Plus className="h-4 w-4" /> Add supplier
+            </Button>
+          }
+        />
+      </Item>
+
+      <AnimatePresence initial={false}>
+        {adding && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+            <Panel title="New supplier">
+              <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="grid gap-4 sm:grid-cols-3" noValidate>
+                <div className="space-y-1.5">
+                  <Label>Company name</Label>
+                  <Input placeholder="Sunpower Ltd." className="h-10" {...form.register("name")} />
+                  {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Country</Label>
+                  <Input placeholder="Vietnam" className="h-10" {...form.register("country")} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Website</Label>
+                  <Input placeholder="sunpower.com" className="h-10" {...form.register("website")} />
+                </div>
+                <div className="flex gap-2 sm:col-span-3">
+                  <Button type="submit" disabled={create.isPending}>Save</Button>
+                  <Button type="button" variant="ghost" onClick={() => setAdding(false)}>Cancel</Button>
+                </div>
+              </form>
+            </Panel>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {suppliers.length === 0 ? (
+        <Item>
+          <EmptyState icon={Building2} title="No suppliers yet" text="Ask MAKO to find suppliers for something you need, or add one yourself." href="/new-task" cta="Make a request" />
+        </Item>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {suppliers.map((s) => (
+            <Item key={s.id}>
+              <div className="liquid-glass flex h-full flex-col gap-4 rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-sm font-semibold text-background">
+                    {s.name.slice(0, 2).toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{s.name}</p>
+                    <p className="truncate text-sm text-muted-foreground">{s.country || "Country not set"}</p>
+                  </div>
+                  {s.verified && <BadgeCheck className="ml-auto h-5 w-5 shrink-0" aria-label="Verified" />}
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-2">
+                  {s.website ? (
+                    <a
+                      href={s.website.startsWith("http") ? s.website : `https://${s.website}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1 truncate text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      {s.website.replace(/^https?:\/\//, "")} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <span />
+                  )}
+                  {!s.verified && (
+                    <Button size="sm" variant="secondary" onClick={() => verify.mutate(s.id)} disabled={verify.isPending}>
+                      Mark as verified
+                    </Button>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="text-xs text-muted-foreground">{s.verified ? "verified" : "unverified"}</div>
-                {!s.verified && <Button size="sm" variant="secondary" onClick={() => qualify.mutate(s.id)}>Qualify</Button>}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+            </Item>
+          ))}
+        </div>
+      )}
+    </Stagger>
   );
 }

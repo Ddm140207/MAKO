@@ -1,28 +1,13 @@
 "use client";
-import { useEffect } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Clock, ListChecks, Plug } from "lucide-react";
 import { api } from "@/lib/api";
 import LiveEvents from "@/components/live-events";
 import { usePendingApprovals } from "@/components/section-tabs";
+import { CountUp, StatusPill } from "@/components/ui-kit";
 import type { Task, Operation } from "@/types";
-
-function CountUp({ value }: { value: number }) {
-  const reduce = useReducedMotion();
-  const mv = useMotionValue(reduce ? value : 0);
-  const rounded = useTransform(mv, (v) => Math.round(v));
-  useEffect(() => {
-    if (reduce) {
-      mv.set(value);
-      return;
-    }
-    const c = animate(mv, value, { duration: 0.9, ease: "easeOut" });
-    return () => c.stop();
-  }, [value, reduce, mv]);
-  return <motion.span>{rounded}</motion.span>;
-}
 
 const CONNECTION_LABELS: Record<string, string> = {
   firecrawl: "Supplier search",
@@ -129,7 +114,7 @@ export default function OverviewPage() {
           {opList.slice(0, 6).map((o) => (
             <div key={o.id} className="flex items-center justify-between rounded-lg px-2 py-2 text-sm transition-colors hover:bg-foreground/5">
               <span>{o.title}</span>
-              <span className="rounded-full border border-border px-2 py-0.5 text-xs capitalize text-muted-foreground">{o.status}</span>
+              <StatusPill status={o.status} />
             </div>
           ))}
           {opList.length === 0 && (

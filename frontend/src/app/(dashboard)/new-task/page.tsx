@@ -12,15 +12,16 @@ import { Label } from "@/components/ui/label";
 import { motion, AnimatePresence } from "framer-motion";
 import { Globe2, Handshake, Truck, Wallet, ArrowUpRight, Plus, Camera, Image as ImageIcon, File, Brain, Mic, MicOff, Paperclip } from "lucide-react";
 import MakoOrb from "@/components/mako-orb";
+import { StatusPill } from "@/components/ui-kit";
 
 const schema = z.object({ objective: z.string().min(10) });
 type FormValues = z.infer<typeof schema>;
 
 const suggestions = [
-  { icon: Globe2, title: "Source suppliers", text: "Find and qualify suppliers for a product I need to buy." },
-  { icon: Handshake, title: "Negotiate pricing", text: "Contact suppliers, compare offers, and negotiate better terms." },
-  { icon: Truck, title: "Coordinate logistics", text: "Plan shipping, delivery, and import requirements end to end." },
-  { icon: Wallet, title: "Settle securely", text: "Prepare an authorized USDC payment or escrow settlement." },
+  { icon: Globe2, title: "Find suppliers", text: "Find and compare suppliers for a product I need to buy." },
+  { icon: Handshake, title: "Get a better price", text: "Contact suppliers, compare offers and negotiate better terms." },
+  { icon: Truck, title: "Plan the shipping", text: "Plan delivery and import requirements from start to finish." },
+  { icon: Wallet, title: "Prepare a payment", text: "Get a USDC payment ready for me to approve." },
 ];
 
 export default function NewTaskPage() {
@@ -45,7 +46,7 @@ export default function NewTaskPage() {
     try {
       const objective = thinkMore ? `${values.objective} (Think more deeply and produce a detailed plan.)` : values.objective;
       await api.post("/api/v1/operations/run", { objective });
-      router.push("/operations");
+      router.push("/tasks");
     } catch (err: unknown) {
       const e = err as { response?: { data?: { detail?: string } } };
       setError(e?.response?.data?.detail || "Failed to run operation");
@@ -137,12 +138,12 @@ export default function NewTaskPage() {
         <MakoOrb />
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">What do you need to get done?</h1>
         <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-          Describe the outcome. MAKO plans the work, coordinates agents, and executes the operation.
+          Tell MAKO what you need, in your own words. It finds suppliers, negotiates, and asks for your OK before paying.
         </p>
       </motion.div>
 
       <form onSubmit={form.handleSubmit(submit)} className="mt-8 w-full">
-        <div className="rounded-2xl border border-border bg-card p-4 text-left shadow-sm">
+        <div className="liquid-glass rounded-3xl p-4 text-left transition-shadow focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--foreground)_8%,transparent)]">
           <Label htmlFor="objective" className="sr-only">Objective</Label>
           <Textarea
             id="objective"
@@ -175,7 +176,7 @@ export default function NewTaskPage() {
                 {recording ? <MicOff size={16} className="text-red-500" /> : <Mic size={16} />}
               </Button>
               <Button type="submit" disabled={loading || transcribing} className="gap-2">
-                {loading ? "Planning..." : transcribing ? "Transcribing..." : "Delegate to MAKO"}
+                {loading ? "Working on it…" : transcribing ? "Listening…" : "Start"}
                 <ArrowUpRight size={15} />
               </Button>
             </div>
@@ -184,12 +185,13 @@ export default function NewTaskPage() {
         {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
       </form>
 
-      <div className="mt-6 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-2 lg:grid-cols-4">
+      <p className="mt-8 text-sm text-muted-foreground">Not sure where to start? Try one of these.</p>
+      <div className="mt-3 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-2 lg:grid-cols-4">
         {suggestions.map((s) => {
           const Icon = s.icon;
           return (
-            <button key={s.title} type="button" onClick={() => applySuggestion(s.text)} className="rounded-xl border border-border bg-card p-4 text-left transition hover:bg-accent/50">
-              <Icon size={17} className="mb-3 text-muted-foreground" />
+            <button key={s.title} type="button" onClick={() => applySuggestion(s.text)} className="liquid-glass group rounded-2xl p-4 text-left transition-all duration-200 hover:-translate-y-1 active:scale-[0.98]">
+              <Icon size={18} className="mb-3 text-muted-foreground transition-transform duration-200 group-hover:scale-110 group-hover:text-foreground" />
               <div className="text-sm font-medium">{s.title}</div>
               <div className="mt-1 text-xs text-muted-foreground">{s.text}</div>
             </button>
@@ -200,14 +202,14 @@ export default function NewTaskPage() {
       {recent.length > 0 && (
         <div className="mt-10 w-full text-left">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium">Recent operations</h2>
-            <button type="button" onClick={() => router.push("/operations")} className="text-xs text-muted-foreground hover:text-foreground">View all</button>
+            <h2 className="text-sm font-medium">Your latest requests</h2>
+            <button type="button" onClick={() => router.push("/operations")} className="text-xs text-muted-foreground hover:text-foreground">See all</button>
           </div>
           <div className="space-y-2">
             {recent.map((op: { id: string; title: string; status: string }) => (
-              <div key={op.id} className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm">
+              <div key={op.id} className="liquid-glass flex items-center justify-between rounded-xl px-4 py-3 text-sm">
                 <span className="truncate">{op.title}</span>
-                <span className="text-xs text-muted-foreground">{op.status}</span>
+                <StatusPill status={op.status} />
               </div>
             ))}
           </div>
