@@ -144,3 +144,34 @@
     -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
   }
 }
+
+@keyframes shimmer-text {
+  to { background-position: 200% center; }
+}
+
+@layer utilities {
+  .text-shimmer {
+    background-image: linear-gradient(90deg, var(--foreground) 0%, color-mix(in oklab, var(--foreground) 30%, transparent) 50%, var(--foreground) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer-text 4s linear infinite;
+  }
+  .btn-shine { position: relative; overflow: hidden; }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, color-mix(in oklab, var(--background) 45%, transparent) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+    pointer-events: none;
+  }
+  .btn-shine:hover::after { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-shimmer { animation: none; }
+  .btn-shine::after { display: none; }
+}
