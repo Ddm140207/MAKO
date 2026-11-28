@@ -29,22 +29,22 @@ async def _el_call(inp):
 
 
 async def _sol_balance(inp):
-    return sol.get_balance_sol(inp.get("address", ""))
+    return await sol.get_balance_sol(inp.get("address", ""))
 
 
 async def _sol_usdc(inp):
-    return sol.get_usdc_balance(inp.get("address", ""))
+    return await sol.get_usdc_balance(inp.get("address", ""))
 
 
 async def _sol_verify(inp):
-    return sol.verify_transaction(inp.get("signature", ""))
+    return await sol.verify_transaction(inp.get("signature", ""))
 
 
 async def _sol_transfer(inp):
-    return sol.transfer_sol(inp.get("to_address", ""), float(inp.get("amount_sol", 0)))
+    return await sol.transfer_sol(inp.get("to_address", ""), float(inp.get("amount_sol", 0)))
 
 async def _sol_transfer_usdc(inp):
-    return sol.transfer_usdc(inp.get("to_address", ""), float(inp.get("amount_usdc", 0)))
+    return await sol.transfer_usdc(inp.get("to_address", ""), float(inp.get("amount_usdc", 0)))
 
 async def _compliance_check(inp):
     evidence = inp.get("evidence") or inp.get("objective") or ""

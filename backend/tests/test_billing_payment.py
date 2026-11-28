@@ -25,12 +25,13 @@ async def test_billing_paid_confirmed_activates(client, monkeypatch):
         def __init__(self): self.settings = settings
         @property
         def configured_signer(self): return True
-        def transfer_usdc(self, to, amount):
+        async def transfer_usdc(self, to, amount):
             return {"ok": True, "signature": "sig123"}
-        def verify_transaction(self, sig):
+        async def verify_transaction(self, sig):
             return {"confirmed": True}
 
     monkeypatch.setattr(sub_mod, "SolanaAdapter", FakeSol)
+    monkeypatch.setattr("app.integrations.solana.SolanaAdapter", FakeSol)
 
     r = await client.post("/api/v1/auth/register", json={"email": "billpaid@mako.ai", "password": "pass1234", "full_name": "BP", "organization_name": "BPOrg"})
     token = r.json()["access_token"]
@@ -56,12 +57,13 @@ async def test_billing_paid_unconfirmed_pending(client, monkeypatch):
         def __init__(self): self.settings = settings
         @property
         def configured_signer(self): return True
-        def transfer_usdc(self, to, amount):
+        async def transfer_usdc(self, to, amount):
             return {"ok": True, "signature": "sig123"}
-        def verify_transaction(self, sig):
+        async def verify_transaction(self, sig):
             return {"confirmed": False}
 
     monkeypatch.setattr(sub_mod, "SolanaAdapter", FakeSol)
+    monkeypatch.setattr("app.integrations.solana.SolanaAdapter", FakeSol)
 
     r = await client.post("/api/v1/auth/register", json={"email": "billpend@mako.ai", "password": "pass1234", "full_name": "BPe", "organization_name": "BPEOrg"})
     token = r.json()["access_token"]
@@ -87,12 +89,13 @@ async def test_billing_checkout_configured_payment(client, monkeypatch):
         def __init__(self): self.settings = settings
         @property
         def configured_signer(self): return True
-        def transfer_usdc(self, to, amount):
+        async def transfer_usdc(self, to, amount):
             return {"ok": True, "signature": "sigcheckout"}
-        def verify_transaction(self, sig):
+        async def verify_transaction(self, sig):
             return {"confirmed": True}
 
     monkeypatch.setattr(sub_mod, "SolanaAdapter", FakeSol)
+    monkeypatch.setattr("app.integrations.solana.SolanaAdapter", FakeSol)
 
     r = await client.post("/api/v1/auth/register", json={"email": "billcheckout@mako.ai", "password": "pass1234", "full_name": "BC", "organization_name": "BCOrg"})
     token = r.json()["access_token"]

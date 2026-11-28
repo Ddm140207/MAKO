@@ -18,10 +18,13 @@ def test_elevenlabs_not_configured():
     r = a.list_voices()
     assert r["configured"] is False
 
-def test_solana_status_and_balance():
+import asyncio
+
+@pytest.mark.asyncio
+async def test_solana_status_and_balance():
     a = SolanaAdapter()
     st = a.status()
     assert "rpc_url" in st
     # devnet public address (system program) should return balance
-    r = a.get_balance_sol("11111111111111111111111111111111")
+    r = await a.get_balance_sol("11111111111111111111111111111111")
     assert "ok" in r

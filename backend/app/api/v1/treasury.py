@@ -29,7 +29,7 @@ async def list_wallets(db: AsyncSession = Depends(get_db), payload=Depends(get_t
     res = await db.execute(select(Wallet).where(Wallet.workspace_id == UUID(ws)))
     out = []
     for w in res.scalars().all():
-        bal = sol.get_usdc_balance(w.address) if w.chain == "solana" else {"ok": False}
+        bal = await sol.get_usdc_balance(w.address) if w.chain == "solana" else {"ok": False}
         out.append({"id": str(w.id), "label": w.label, "address": w.address, "chain": w.chain, "is_treasury": w.is_treasury, "usdc": bal.get("usdc")})
     return out
 
@@ -54,17 +54,17 @@ async def create_wallet(req: WalletCreate, db: AsyncSession = Depends(get_db), p
 
 @router.get("/balance/{address}")
 async def balance(address: str):
-    return sol.get_usdc_balance(address)
+    return await sol.get_usdc_balance(address)
 
 
 @router.get("/sol-balance/{address}")
 async def sol_balance(address: str):
-    return sol.get_balance_sol(address)
+    return await sol.get_balance_sol(address)
 
 
 @router.post("/verify/{signature}")
 async def verify(signature: str):
-    return sol.verify_transaction(signature)
+    return await sol.verify_transaction(signature)
 
 
 @router.get("/wallets/{wallet_id}")
@@ -140,15 +140,15 @@ async def transfer(req: TransferRequest, db: AsyncSession = Depends(get_db), pay
                 raise HTTPException(400, "exceeds monthly budget")
 
     if req.currency.upper() == "USDC" and req.amount_usdc > 0:
-        exec_res = sol.transfer_usdc(req.to_address, req.amount_usdc)
+        exec_res = await sol.transfer_usdc(req.to_address, req.amount_usdc)
     elif req.amount_sol > 0:
-        exec_res = sol.transfer_sol(req.to_address, req.amount_sol)
+        exec_res = await sol.transfer_sol(req.to_address, req.amount_sol)
     else:
         exec_res = {"ok": True, "skipped": True}
     status = TxStatus.submitted if exec_res.get("ok") else TxStatus.failed
     sig = exec_res.get("signature")
     if sig:
-        v = sol.verify_transaction(sig)
+        v = await sol.verify_transaction(sig)
         if v.get("confirmed"):
             status = TxStatus.confirmed
     tx = Transaction(workspace_id=wuuid, kind=req.kind, amount_usd=req.amount_usd, currency="USDC", status=status, counterparty=req.to_address, signature=sig, metadata_={"exec": exec_res, "idempotency_key": idempotency_key})
@@ -170,7 +170,7 @@ async def create_escrow(req: EscrowCreate, db: AsyncSession = Depends(get_db), p
     if not ws:
         raise HTTPException(400, "no workspace")
     wuuid = UUID(ws)
-    exec_res = sol.transfer_sol(req.counterparty or "", req.amount_sol) if (req.amount_sol > 0 and req.counterparty) else {"ok": True, "skipped": True}
+    exec_res = await sol.transfer_sol(req.counterparty or "", req.amount_sol) if (req.amount_sol > 0 and req.counterparty) else {"ok": True, "skipped": True}
     esc = Escrow(workspace_id=wuuid, amount_usd=req.amount_usd, counterparty=req.counterparty, status="funded")
     db.add(esc)
     await db.commit()

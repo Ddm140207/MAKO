@@ -6,7 +6,7 @@ async def test_verify_payment_confirmed(client, monkeypatch):
     from app.api.v1 import subscriptions as sub_mod
 
     class FakeSol:
-        def verify_transaction(self, sig):
+        async def verify_transaction(self, sig):
             return {"confirmed": True}
 
     monkeypatch.setattr(sub_mod, "SolanaAdapter", FakeSol)
@@ -28,7 +28,7 @@ async def test_verify_payment_unconfirmed(client, monkeypatch):
     from app.api.v1 import subscriptions as sub_mod
 
     class FakeSol:
-        def verify_transaction(self, sig):
+        async def verify_transaction(self, sig):
             return {"confirmed": False}
 
     monkeypatch.setattr(sub_mod, "SolanaAdapter", FakeSol)

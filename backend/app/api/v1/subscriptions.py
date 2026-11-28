@@ -93,22 +93,22 @@ async def checkout(req: CheckoutRequest, db: AsyncSession = Depends(get_db), pay
     billing_wallet = (settings.MAKO_BILLING_WALLET or settings.MAKO_TREASURY_WALLET).strip()
     payment_required = req.amount_usdc > 0 or req.amount_sol > 0
     if req.amount_usdc > 0 and billing_wallet and sol.configured_signer:
-        exec_res = sol.transfer_usdc(billing_wallet, req.amount_usdc)
+        exec_res = await sol.transfer_usdc(billing_wallet, req.amount_usdc)
         status = TxStatus.submitted if exec_res.get("ok") else TxStatus.failed
         sig = exec_res.get("signature")
         if sig:
-            v = sol.verify_transaction(sig)
+            v = await sol.verify_transaction(sig)
             if v.get("confirmed"):
                 status = TxStatus.confirmed
         if not exec_res.get("ok"):
             await db.rollback()
             raise HTTPException(400, "payment failed")
     elif req.amount_sol > 0 and billing_wallet and sol.configured_signer:
-        exec_res = sol.transfer_sol(billing_wallet, req.amount_sol)
+        exec_res = await sol.transfer_sol(billing_wallet, req.amount_sol)
         status = TxStatus.submitted if exec_res.get("ok") else TxStatus.failed
         sig = exec_res.get("signature")
         if sig:
-            v = sol.verify_transaction(sig)
+            v = await sol.verify_transaction(sig)
             if v.get("confirmed"):
                 status = TxStatus.confirmed
         if not exec_res.get("ok"):
@@ -167,7 +167,7 @@ async def verify_payment(req: VerifyPaymentRequest, db: AsyncSession = Depends(g
         raise HTTPException(404, "plan not found")
 
     sol = SolanaAdapter()
-    verification = sol.verify_transaction(req.transaction_signature)
+    verification = await sol.verify_transaction(req.transaction_signature)
     if not verification.get("confirmed"):
         return {"status": "pending_payment", "verification": verification}
 

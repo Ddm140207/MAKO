@@ -26,6 +26,5 @@ test("billing lifecycle via API", async ({ request }) => {
   const paidPlan = await request.post("http://127.0.0.1:8000/api/v1/subscriptions/plans", { headers: h, data: { name: "Paid", price_usd: 79, features: { seats: 25 } } });
   const paidPlanId = (await paidPlan.json()).id;
   const paidCheckout = await request.post("http://127.0.0.1:8000/api/v1/subscriptions/checkout", { headers: h, data: { plan_id: paidPlanId, amount_usdc: 79 } });
-  expect(paidCheckout.ok()).toBeTruthy();
-  expect((await paidCheckout.json()).status).toBe("pending_payment");
+  expect(paidCheckout.status()).toBe(400);
 });

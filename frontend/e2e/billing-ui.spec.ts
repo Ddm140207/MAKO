@@ -7,9 +7,9 @@ test("billing page renders and can checkout a plan", async ({ page, request }) =
   });
   const token = (await reg.json()).access_token;
 
-  await page.goto("/");
+  await page.goto("/app/");
   await page.evaluate((t) => localStorage.setItem("mako_token", t), token);
-  await page.goto("/subscriptions");
+  await page.goto("/app/subscriptions");
   await expect(page.getByRole("heading", { name: "Subscriptions" })).toBeVisible();
   await page.getByRole("button", { name: "Checkout" }).first().click();
 });

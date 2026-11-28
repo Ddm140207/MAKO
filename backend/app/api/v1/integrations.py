@@ -1,10 +1,12 @@
 from fastapi import APIRouter, Depends
 from app.core.deps import require_roles
 from app.core.deps import get_token_payload
+from app.core.config import get_settings
 from app.integrations.firecrawl import FirecrawlAdapter
 from app.integrations.elevenlabs import ElevenLabsAdapter
 from app.integrations.solana import SolanaAdapter
 from app.integrations.storage import StorageAdapter
+from app.services.email import send_email
 import base64
 
 storage = StorageAdapter()
@@ -21,6 +23,7 @@ async def status(payload=Depends(get_token_payload)):
         "firecrawl": fc.status(),
         "elevenlabs": el.status(),
         "solana": sol.status(),
+        "email": {"provider": "resend", "configured": bool(get_settings().RESEND_API_KEY.strip()), "from": get_settings().EMAIL_FROM},
     }
 
 
