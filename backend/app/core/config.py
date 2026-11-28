@@ -58,7 +58,7 @@ class Settings(BaseSettings):
 
     @property
     def llm_configured(self) -> bool:
-        return bool(self.OPENAI_API_KEY.strip() or self.ANTHROPIC_API_KEY.strip())
+        return bool(self.OPENAI_API_KEY.strip() or self.ANTHROPIC_API_KEY.strip() or self.OPENROUTER_API_KEY.strip())
 
 
 @lru_cache

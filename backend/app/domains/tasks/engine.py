@@ -88,7 +88,14 @@ class TaskEngine:
             created.append(t)
         # wire dependencies based on step indices
         for idx, step in enumerate(plan):
-            deps = [created[d].id for d in step.get("depends_on", []) if d < len(created)]
+            deps = []
+            for d in step.get("depends_on", []):
+                try:
+                    di = int(d)
+                except (TypeError, ValueError):
+                    continue
+                if 0 <= di < len(created):
+                    deps.append(created[di].id)
             if deps:
                 task = created[idx]
                 task.dependencies = [str(d) for d in deps]
