@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s | MAKO",
   },
   description:
-    "MAKO is the autonomous commerce platform that turns business intent into executed operations. AI agents research suppliers, negotiate, coordinate logistics, and settle with Solana.",
+    "MAKO turns sourcing intent into executed supply. AI agents research suppliers, negotiate, and settle only after a permitted approval.",
   keywords: [
     "autonomous commerce",
     "AI procurement",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: "MAKO",
     title: "MAKO | Autonomous Commerce & Supply Chain",
     description:
-      "From business intent to autonomous execution. Delegate sourcing, negotiation, logistics, and settlement to AI agents.",
+      "AI agents that turn sourcing intent into executed supply. Research, negotiate, and settle only after approval.",
     images: [{ url: "/assets/mako-full.png", width: 1774, height: 887, alt: "MAKO" }],
   },
   twitter: {
@@ -57,8 +57,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="min-h-screen bg-black text-white antialiased font-sans">{children}</body>
+    <html lang="en" className={`${inter.variable} scroll-smooth`}>
+      <body className="min-h-screen bg-[#f4f1eb] text-[#161513] antialiased">{children}</body>
     </html>
   );
 }
