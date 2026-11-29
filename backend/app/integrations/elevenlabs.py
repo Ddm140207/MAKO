@@ -40,14 +40,34 @@ class ElevenLabsAdapter:
             return {"configured": True, "error": str(e), "ok": False}
 
     def initiate_call(self, to_number: str, agent_name: str, task_id: str | None = None) -> dict[str, Any]:
-        # ElevenLabs Conversational AI outbound calls require agent/phone config; expose contract.
         if not self.configured:
-            return {"configured": False, "error": "ELEVENLABS_API_KEY not set", "call_id": None}
-        return {
-            "configured": True,
-            "note": "Outbound call requires a configured ElevenLabs Conversational AI agent and phone number. Contract accepted.",
-            "to_number": to_number,
-            "agent_name": agent_name,
-            "task_id": task_id,
-            "call_id": None,
-        }
+            return {"configured": False, "error": "ELEVENLABS_API_KEY not set", "call_id": None, "ok": False}
+        if not self.settings.elevenlabs_call_configured:
+            return {
+                "configured": True,
+                "ok": False,
+                "error": "ElevenLabs call not configured: set ELEVENLABS_AGENT_ID and ELEVENLABS_AGENT_PHONE_NUMBER_ID",
+                "call_id": None,
+                "to_number": to_number,
+            }
+        provider = (self.settings.ELEVENLABS_CALL_PROVIDER or "twilio").strip().lower()
+        path = "/v1/convai/twilio/outbound-call" if provider != "sip" else "/v1/convai/sip-trunk/outbound-call"
+        try:
+            import httpx
+            with httpx.Client(timeout=90.0) as client:
+                r = client.post(
+                    "https://api.elevenlabs.io" + path,
+                    headers={"xi-api-key": self.settings.ELEVENLABS_API_KEY, "Content-Type": "application/json"},
+                    json={
+                        "agent_id": self.settings.ELEVENLABS_AGENT_ID,
+                        "agent_phone_number_id": self.settings.ELEVENLABS_AGENT_PHONE_NUMBER_ID,
+                        "to_number": to_number,
+                    },
+                )
+            if r.status_code >= 400:
+                return {"configured": True, "ok": False, "error": f"HTTP {r.status_code}: {r.text[:400]}", "call_id": None, "to_number": to_number}
+            data = r.json() if r.text else {}
+            call_id = data.get("conversation_id") or data.get("call_sid") or data.get("call_id") or data.get("id")
+            return {"configured": True, "ok": True, "call_id": call_id, "provider_response": data, "to_number": to_number, "agent_name": agent_name, "task_id": task_id}
+        except Exception as e:
+            return {"configured": True, "ok": False, "error": str(e), "call_id": None, "to_number": to_number}
