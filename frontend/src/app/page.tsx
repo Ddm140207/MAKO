@@ -168,7 +168,7 @@ export default function LoginPage() {
     { icon: ShieldCheck, title: t("core.brand.feature.pay.title", "Pay with your approval"), text: t("core.brand.feature.pay.text", "Payments in USDC on Solana, only when you approve them.") },
   ];
 
-  const loginForm = useForm<LoginForm>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
+  const loginForm = useForm<LoginForm>({ resolver: zodResolver(loginSchema), defaultValues: { email: "demo@mako.ai", password: "pass1234" } });
   const registerForm = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: { full_name: "", organization_name: "", email: "", password: "" },

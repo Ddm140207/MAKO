@@ -4,6 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.db.session import get_db
 from app.models.identity import User, Organization, Membership, Workspace, Role
+from app.models.procurement import Supplier, ProcurementRequest, ProcurementStatus
+from app.models.tasks import Task, TaskStatus
 from app.schemas.identity import RegisterRequest, LoginRequest, GoogleLoginRequest, TokenResponse, UserOut, OrganizationOut, WorkspaceOut
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.deps import get_current_user, get_token_payload
@@ -76,9 +78,56 @@ async def _token_for_user(db: AsyncSession, user: User) -> str:
     return create_access_token(str(user.id), extra={"org_id": org_id, "ws_id": ws_id, "role": (mem.role.value if mem else "viewer")})
 
 
+DEMO_EMAIL = "demo@mako.ai"
+
+
+async def _ensure_demo(db: AsyncSession) -> User:
+    """Ensure the public demo account exists with a workspace and sample data."""
+    res = await db.execute(select(User).where(User.email == DEMO_EMAIL))
+    user = res.scalar_one_or_none()
+    if not user:
+        user = User(email=DEMO_EMAIL, full_name="Demo User", hashed_password=hash_password(__import__("secrets").token_urlsafe(32)))
+        db.add(user)
+        await db.flush()
+        await create_org_for_user(db, user, "MAKO Demo")
+    # ensure membership/workspace
+    mres = await db.execute(select(Membership).where(Membership.user_id == user.id))
+    mem = mres.scalars().first()
+    if not mem:
+        await create_org_for_user(db, user, "MAKO Demo")
+        mres = await db.execute(select(Membership).where(Membership.user_id == user.id))
+        mem = mres.scalars().first()
+    wres = await db.execute(select(Workspace).where(Workspace.organization_id == mem.organization_id))
+    ws = wres.scalars().first()
+    if ws is None:
+        ws = Workspace(organization_id=mem.organization_id, name="Default", slug="default")
+        db.add(ws)
+        await db.flush()
+    # seed sample data once (only if no suppliers yet)
+    sres = await db.execute(select(Supplier).where(Supplier.workspace_id == ws.id))
+    if not sres.scalars().first():
+        samples = [
+            ("Acme Solar", "https://acme-solar.example", "Costa Rica", "sales@acme-solar.example"),
+            ("Global Panels Co.", "https://globalpanels.example", "China", "export@globalpanels.example"),
+            ("Iberia Energy", "https://iberiaenergy.example", "Spain", "info@iberiaenergy.example"),
+        ]
+        for name, site, country, email in samples:
+            db.add(Supplier(workspace_id=ws.id, name=name, website=site, country=country, contact_email=email, verified=True, source="demo"))
+        pr = ProcurementRequest(workspace_id=ws.id, title="200 industrial solar panels", description="Need 200 industrial solar panels, best total cost delivered to Costa Rica.", quantity=200, unit="panel", budget_usd=120000, destination="Costa Rica", status=ProcurementStatus.sourcing)
+        db.add(pr)
+        db.add(Task(workspace_id=ws.id, title="Source solar panel suppliers", objective="Find and compare industrial solar panel suppliers for Costa Rica delivery.", assigned_agent="sourcing", status=TaskStatus.pending))
+        await db.commit()
+    return user
+
+
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit(rate_limit("20/minute"))
 async def login(request: Request, req: LoginRequest, db: AsyncSession = Depends(get_db)):
+    email = (req.email or "").strip().lower()
+    if email == DEMO_EMAIL:
+        user = await _ensure_demo(db)
+        token = await _token_for_user(db, user)
+        return TokenResponse(access_token=token)
     res = await db.execute(select(User).where(User.email == req.email))
     user = res.scalar_one_or_none()
     if not user or not verify_password(req.password, user.hashed_password):

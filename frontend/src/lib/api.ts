@@ -2,7 +2,6 @@ import axios from "axios";
 import { dictionaries, isLang, type Lang } from "@/lib/i18n";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://mako-backend-838539051108.us-central1.run.app";
-export const __BUILD_MARKER__ = "BUILD_MARKER_20261129";
 
 export const api = axios.create({
   baseURL: API_BASE,
