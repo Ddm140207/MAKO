@@ -23,6 +23,7 @@ export const SECTIONS: Section[] = [
     href: "/overview",
     tabs: [
       { href: "/overview", label: "Resumen" },
+      { href: "/analytics", label: "Reportes" },
     ],
   },
   {
@@ -57,7 +58,6 @@ export const SECTIONS: Section[] = [
     href: "/treasury",
     tabs: [
       { href: "/treasury", label: "Billetera y pagos" },
-      { href: "/analytics", label: "Reportes" },
     ],
   },
   {

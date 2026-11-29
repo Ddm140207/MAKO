@@ -28,6 +28,9 @@ const suggestions = [
 export default function NewTaskPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<"work" | "plan" | "chat">("work");
+  const [chatReply, setChatReply] = useState("");
+  const [planTasks, setPlanTasks] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [attachOpen, setAttachOpen] = useState(false);
   const [thinkMore, setThinkMore] = useState(false);
@@ -44,10 +47,21 @@ export default function NewTaskPage() {
   async function submit(values: FormValues) {
     setLoading(true);
     setError("");
+    setChatReply("");
+    setPlanTasks([]);
     try {
       const objective = thinkMore ? `${values.objective} (Piensa con más profundidad y entrega un plan detallado.)` : values.objective;
-      await api.post("/api/v1/operations/run", { objective });
-      router.push("/tasks");
+      if (mode === "chat") {
+        const { data } = await api.post("/api/v1/operations/run", { objective, mode: "chat" });
+        setChatReply(data?.reply || "Sin respuesta");
+      } else if (mode === "plan") {
+        const { data } = await api.post("/api/v1/operations/run", { objective, mode: "plan" });
+        const tasks = Array.isArray(data?.tasks) ? data.tasks.map((t: { title?: string }) => t.title || "Tarea") : [];
+        setPlanTasks(tasks);
+      } else {
+        await api.post("/api/v1/operations/run", { objective, mode: "work" });
+        router.push("/operations");
+      }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { detail?: string } } };
       setError(e?.response?.data?.detail || "No pudimos iniciar la solicitud. Inténtalo de nuevo.");
@@ -140,6 +154,24 @@ export default function NewTaskPage() {
         <HomeGreeting />
       </motion.div>
 
+      <div className="mt-6 flex items-center justify-center gap-1 rounded-full border border-border bg-card p-1">
+        {(["work", "plan", "chat"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => setMode(m)}
+            className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {m === "work" ? "Trabajo" : m === "plan" ? "Plan" : "Chat"}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {mode === "work" && "MAKO ejecuta la tarea desde el primer mensaje."}
+        {mode === "plan" && "MAKO arma el plan y espera tu permiso para ejecutar."}
+        {mode === "chat" && "Conversa con MAKO sin ejecutar nada."}
+      </p>
+
       <form onSubmit={form.handleSubmit(submit)} className="mt-8 w-full">
         <div className="liquid-glass rounded-3xl p-4 text-left transition-shadow focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--foreground)_8%,transparent)]">
           <Label htmlFor="objective" className="sr-only">Qué necesitas</Label>
@@ -181,6 +213,28 @@ export default function NewTaskPage() {
           </div>
         </div>
         {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+        {chatReply && (
+          <div className="mt-4 rounded-2xl border border-border bg-card p-4 text-left text-sm">
+            <p className="mb-1 text-xs font-medium text-muted-foreground">MAKO</p>
+            <p className="whitespace-pre-wrap">{chatReply}</p>
+          </div>
+        )}
+        {planTasks.length > 0 && (
+          <div className="mt-4 rounded-2xl border border-border bg-card p-4 text-left text-sm">
+            <p className="mb-2 text-xs font-medium text-muted-foreground">Plan propuesto</p>
+            <ul className="space-y-1">
+              {planTasks.map((t, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span className="mt-0.5 text-xs text-muted-foreground">{i + 1}.</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+            <Button type="button" className="mt-3" onClick={() => { setMode("work"); form.handleSubmit(submit)(); }}>
+              Ejecutar plan
+            </Button>
+          </div>
+        )}
       </form>
 
       <p className="mt-8 text-sm text-muted-foreground">¿No sabes por dónde empezar? Prueba una de estas.</p>
