@@ -153,8 +153,7 @@ class AgentRuntime:
             op.status = OperationStatus.active
             await self.db.commit()
             return {"operation_id": str(op.id), "mode": "plan", "tasks": [{"id": str(t.id), "title": t.title, "status": t.status.value} for t in tasks], "executed": False}
-        # execute respecting task dependencies, parallelizing ready tasks
-        import asyncio
+        # execute respecting task dependencies, sequentially to avoid SQLite lock contention
         exec_results = [None] * len(tasks)
         done_ids: set = set()
         remaining = list(tasks)
@@ -164,8 +163,8 @@ class AgentRuntime:
                 # deadlock: run remaining sequentially
                 ready = [remaining[0]]
             remaining = [t for t in remaining if t not in ready]
-            batch = await asyncio.gather(*[self.execute_task(t.id, permissions=t.tool_permissions) for t in ready])
-            for t, r in zip(ready, batch):
+            for t in ready:
+                r = await self.execute_task(t.id, permissions=t.tool_permissions)
                 exec_results[tasks.index(t)] = r
                 done_ids.add(t.id)
         op.status = OperationStatus.completed

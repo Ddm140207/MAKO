@@ -31,6 +31,9 @@ async def create_call(req: CallCreate, db: AsyncSession = Depends(get_db), paylo
     el = ElevenLabsAdapter()
     res = el.initiate_call(req.to_number, req.agent_name, str(req.task_id) if req.task_id else None)
     cs.provider_call_id = res.get("call_id")
+    if res.get("ok") is False:
+        cs.failure_reason = res.get("error")
+        cs.status = CallStatus.failed
     await db.commit()
     return {"id": str(cs.id), "status": cs.status.value, "provider": res}
 

@@ -25,6 +25,9 @@ class Settings(BaseSettings):
 
     FIRECRAWL_API_KEY: str = ""
     ELEVENLABS_API_KEY: str = ""
+    ELEVENLABS_AGENT_ID: str = ""
+    ELEVENLABS_AGENT_PHONE_NUMBER_ID: str = ""
+    ELEVENLABS_CALL_PROVIDER: str = "twilio"
 
     SOLANA_RPC_URL: str = "https://api.devnet.solana.com"
     SOLANA_PRIVATE_KEY: str = ""
@@ -56,6 +59,10 @@ class Settings(BaseSettings):
     @property
     def elevenlabs_configured(self) -> bool:
         return bool(self.ELEVENLABS_API_KEY.strip())
+
+    @property
+    def elevenlabs_call_configured(self) -> bool:
+        return bool(self.ELEVENLABS_API_KEY.strip() and self.ELEVENLABS_AGENT_ID.strip() and self.ELEVENLABS_AGENT_PHONE_NUMBER_ID.strip())
 
     @property
     def solana_signer_configured(self) -> bool:
