@@ -66,7 +66,8 @@ async def test_configured_adapter_modes(monkeypatch):
     monkeypatch.setattr(a, "_client", lambda: FakeClient())
     r = a.search("solar")
     assert r["configured"] is True
-    assert r["results"]["results"][0]["title"] == "supplier"
+    assert r["results"][0]["title"] == "supplier"
+    assert r["results"][0]["url"] == "https://example.com"
 
     # ElevenLabs configured mode
     from app.integrations.elevenlabs import ElevenLabsAdapter
