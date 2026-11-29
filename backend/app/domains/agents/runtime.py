@@ -101,6 +101,9 @@ class AgentRuntime:
                     if all(_tool_failed(p) for p in parts):
                         res["error"] = "all scrapes failed"
                     await engine.record_tool_invocation(task_id, tool, {**inp, "urls": found_urls[:3]}, res, "error" if _tool_failed(res) else "ok")
+                elif tool == "firecrawl.scrape":
+                    res = {"ok": True, "skipped": True, "reason": "no URLs from search"}
+                    await engine.record_tool_invocation(task_id, tool, inp, res, "skipped")
                 else:
                     res = await registry.invoke(tool, inp, permissions=perms)
                     await engine.record_tool_invocation(task_id, tool, inp, res, "error" if _tool_failed(res) else "ok")
