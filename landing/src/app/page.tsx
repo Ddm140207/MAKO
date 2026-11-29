@@ -42,7 +42,7 @@ const nav = [
   {
     label: "Company",
     links: [
-      ["Open app", "/app"],
+      ["Open Demo", "/app"],
       ["GitHub", "https://github.com/Ddm140207/MAKO"],
       ["llms.txt", "/llms.txt"],
     ],
@@ -119,7 +119,7 @@ export default function LandingPage() {
               Login
             </Link>
             <Link href="/app" className="rounded-full bg-white px-4 py-2 text-sm font-medium text-[#05070d]">
-              Open app
+              Open Demo
             </Link>
             <button className="rounded-full p-2" aria-label={mobile ? "Close menu" : "Open menu"} onClick={() => setMobile((v) => !v)}>
               {mobile ? <X size={18} /> : <Menu size={18} />}
@@ -199,7 +199,7 @@ export default function LandingPage() {
                 Explore the platform <ArrowRight size={15} />
               </Link>
               <Link href="/app" className="rounded-full border border-white/25 px-5 py-3 text-sm text-white transition hover:bg-white/8">
-                Open app
+                Open Demo
               </Link>
             </div>
           </div>
@@ -332,7 +332,7 @@ export default function LandingPage() {
           <h2 className="max-w-[12ch] text-5xl font-medium tracking-[-0.045em] md:text-7xl">Supply Chain, without the complexity.</h2>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/app" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-[#05070d]">
-              Open app <ArrowRight size={15} />
+              Open Demo <ArrowRight size={15} />
             </Link>
             <Link href="/app/new-task" className="rounded-full border border-white/30 px-5 py-3 text-sm text-white">
               Start with a task

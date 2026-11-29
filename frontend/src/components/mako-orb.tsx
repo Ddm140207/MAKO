@@ -26,18 +26,7 @@ export default function MakoOrb() {
             transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
           />
 
-          <motion.path
-            d="M44 50 L 52 34 L 60 50 C 57 48, 52 47, 44 50 Z"
-            fill="#1e3a8a"
-            animate={{
-              x: [-18, 18, -18],
-              y: [0, -3, 0, 2, 0],
-              opacity: [0, 1, 1, 0],
-              scale: [0.92, 1, 1, 0.92],
-            }}
-            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", times: [0, 0.18, 0.72, 1] }}
-            style={{ originX: "50%", originY: "50%" }}
-          />
+
         </g>
       </svg>
       <div className="absolute inset-0 rounded-full ring-1 ring-white/15 dark:ring-white/10" />

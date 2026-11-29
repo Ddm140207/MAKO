@@ -183,6 +183,10 @@ export default function LoginPage() {
     try {
       const { data } = await api.post(path, body);
       setToken(data.access_token);
+      try {
+        const me = await api.get("/api/v1/auth/me");
+        localStorage.setItem("mako_user", JSON.stringify(me.data));
+      } catch {}
       router.replace("/new-task");
     } catch (err: unknown) {
       setError(errorText(err, fallback));

@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     title: "MAKO | Autonomous Commerce & Supply Chain",
     description:
       "Turn supply chain complexity into coordinated action. Plan, manage, and optimize your operations with agentic AI.",
-    images: [{ url: "/assets/mako-full.png", width: 1774, height: 887, alt: "MAKO" }],
+    images: [{ url: "/assets/mako-full.png", width: 1774, height: 887, alt: "MAKO - Autonomous Commerce & Supply Chain" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -55,9 +55,14 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
   icons: {
-    icon: "/assets/mako-logo.png",
-    apple: "/assets/mako-logo.png",
+    icon: [
+      { url: "/favicon.png", type: "image/png" },
+      { url: "/assets/mako-logo.png", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+    shortcut: "/favicon.png",
   },
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

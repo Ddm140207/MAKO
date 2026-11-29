@@ -1,0 +1,13 @@
+{
+  "name": "MAKO - Autonomous Commerce & Supply Chain",
+  "short_name": "MAKO",
+  "description": "Turn supply chain complexity into coordinated action. Plan, manage, and optimize your operations with agentic AI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    { "src": "/assets/mako-logo.png", "sizes": "1774x887", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "1774x887", "type": "image/png" }
+  ]
+}
