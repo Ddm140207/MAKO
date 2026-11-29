@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { API_BASE } from "@/lib/api";
 
 /** The signed-in user: full name, first name and email. */
 export function useMe() {
@@ -21,7 +22,7 @@ export function useMe() {
     (async () => {
       setIsLoading(true);
       try {
-        const resp = await fetch("http://127.0.0.1:8000/api/v1/auth/me", {
+        const resp = await fetch(`${API_BASE}/api/v1/auth/me`, {
           headers: { Authorization: "Bearer " + token },
         });
         const json = await resp.json();
