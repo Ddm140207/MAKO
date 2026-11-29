@@ -51,7 +51,7 @@ class AgentRuntime:
             await engine.record_execution(task_id, task.assigned_agent, "completed", result=out)
             return {"ok": True, "task_id": str(task_id), "output": out}
 
-    async def run_operation_plan(self, workspace_id: uuid.UUID, objective: str) -> dict[str, Any]:
+    async def run_operation_plan(self, workspace_id: uuid.UUID, objective: str, plan_only: bool = False) -> dict[str, Any]:
         from app.models.operations import Operation, OperationStatus
         op = Operation(workspace_id=workspace_id, title=objective[:200], objective=objective, status=OperationStatus.active)
         self.db.add(op)
@@ -69,6 +69,10 @@ class AgentRuntime:
         except Exception:
             pass
         tasks = await self.engine.decompose_objective(workspace_id, objective, operation_id=op.id)
+        if plan_only:
+            op.status = OperationStatus.active
+            await self.db.commit()
+            return {"operation_id": str(op.id), "mode": "plan", "tasks": [{"id": str(t.id), "title": t.title, "status": t.status.value} for t in tasks], "executed": False}
         # execute respecting task dependencies, parallelizing ready tasks
         import asyncio
         exec_results = [None] * len(tasks)

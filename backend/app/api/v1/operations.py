@@ -14,6 +14,7 @@ router = APIRouter(prefix="/operations", tags=["operations"])
 
 class CreateOperationRequest(BaseModel):
     objective: str
+    mode: str = "work"  # work | plan | chat
 
 
 @router.post("/run")
@@ -21,7 +22,19 @@ async def run_operation(req: CreateOperationRequest, db: AsyncSession = Depends(
     ws = payload.get("ws_id")
     if not ws:
         raise HTTPException(400, "no workspace")
+    mode = (req.mode or "work").lower()
+    if mode == "chat":
+        from app.domains.intelligence.gateway import LLMGateway
+        gw = LLMGateway()
+        system = "You are MAKO, an autonomous commerce and supply-chain assistant. Answer questions conversationally and helpfully. Do not execute tasks unless the user switches to work mode."
+        res = await gw.complete(req.objective, system=system)
+        text = res.get("text") if isinstance(res, dict) else None
+        if not text:
+            text = res.get("error") if isinstance(res, dict) else "No response"
+        return {"mode": "chat", "reply": text, "configured": res.get("configured", True) if isinstance(res, dict) else True}
     runtime = AgentRuntime(db)
+    if mode == "plan":
+        return await runtime.run_operation_plan(UUID(ws), req.objective, plan_only=True)
     return await runtime.run_operation_plan(UUID(ws), req.objective)
 
 
