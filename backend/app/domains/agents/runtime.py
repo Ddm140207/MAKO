@@ -11,6 +11,51 @@ from app.services.notifications import notify
 from app.core.events import broker
 
 
+def _tool_failed(res: Any) -> bool:
+    if not isinstance(res, dict):
+        return True
+    return res.get("ok") is False or bool(res.get("error"))
+
+
+def _normalize_website(url: str) -> str:
+    return url.strip().rstrip("/").lower()
+
+
+async def _persist_firecrawl_suppliers(db: AsyncSession, workspace_id: uuid.UUID, results: list) -> None:
+    from sqlalchemy import select
+    from app.models.procurement import Supplier
+
+    existing_rows = await db.execute(
+        select(Supplier.website).where(Supplier.workspace_id == workspace_id, Supplier.website.is_not(None))
+    )
+    existing = {_normalize_website(w) for w in existing_rows.scalars().all() if w}
+    seen: set[str] = set()
+    added = False
+    for item in results:
+        if not isinstance(item, dict):
+            continue
+        website = item.get("url")
+        if not website or not isinstance(website, str):
+            continue
+        key = _normalize_website(website)
+        if not key or key in existing or key in seen:
+            continue
+        name = (item.get("title") or website).strip()[:255]
+        if not name:
+            continue
+        db.add(Supplier(
+            workspace_id=workspace_id,
+            name=name,
+            website=website[:500],
+            notes=item.get("description") or None,
+            source="firecrawl",
+        ))
+        seen.add(key)
+        added = True
+    if added:
+        await db.commit()
+
+
 class AgentRuntime:
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -41,12 +86,41 @@ class AgentRuntime:
                 await engine.record_execution(task_id, task.assigned_agent, "completed", result=out)
                 return {"ok": True, "task_id": str(task_id), "output": out}
             results = []
+            found_urls: list[str] = []
             for tool in task.tool_permissions:
                 inp = {"query": task.objective, "objective": task.objective, "workspace_id": str(task.workspace_id)}
-                res = await registry.invoke(tool, inp, permissions=perms)
-                await engine.record_tool_invocation(task_id, tool, inp, res, "ok" if res.get("ok", True) and "error" not in res else "error")
+                if tool == "firecrawl.search":
+                    inp["query"] = f"{task.objective} proveedor mayorista"
+                if tool == "firecrawl.scrape" and found_urls:
+                    parts = []
+                    for url in found_urls[:3]:
+                        part_inp = {**inp, "url": url}
+                        part = await registry.invoke(tool, part_inp, permissions=perms)
+                        parts.append(part)
+                    res = {"results": parts}
+                    if all(_tool_failed(p) for p in parts):
+                        res["error"] = "all scrapes failed"
+                    await engine.record_tool_invocation(task_id, tool, {**inp, "urls": found_urls[:3]}, res, "error" if _tool_failed(res) else "ok")
+                else:
+                    res = await registry.invoke(tool, inp, permissions=perms)
+                    await engine.record_tool_invocation(task_id, tool, inp, res, "error" if _tool_failed(res) else "ok")
+                if tool == "firecrawl.search" and not _tool_failed(res):
+                    found_urls = [
+                        item.get("url")
+                        for item in (res.get("results") or [])
+                        if isinstance(item, dict) and item.get("url")
+                    ]
+                    await _persist_firecrawl_suppliers(db, task.workspace_id, res.get("results") or [])
                 results.append({"tool": tool, "result": res})
             out = {"summary": f"Executed {len(results)} tools", "results": results}
+            if results and all(_tool_failed(item["result"]) for item in results):
+                error = "; ".join(
+                    str(item["result"].get("error") or f"{item['tool']} failed")
+                    for item in results
+                )
+                await engine.update_status(task_id, TaskStatus.failed, output_data=out, error=error)
+                await engine.record_execution(task_id, task.assigned_agent, "failed", result=out, error=error)
+                return {"ok": False, "task_id": str(task_id), "output": out, "error": error}
             await engine.update_status(task_id, TaskStatus.completed, output_data=out)
             await engine.record_execution(task_id, task.assigned_agent, "completed", result=out)
             return {"ok": True, "task_id": str(task_id), "output": out}

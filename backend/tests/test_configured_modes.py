@@ -129,7 +129,8 @@ def test_firecrawl_configured_mock(monkeypatch):
     monkeypatch.setattr(fc, "_client", lambda: Fake())
     r = fc.search("solar")
     assert r["configured"] is True
-    assert r["results"]["results"][0]["title"] == "supplier"
+    assert r["results"][0]["title"] == "supplier"
+    assert r["results"][0]["url"] == "https://example.com"
     r2 = fc.scrape("https://example.com")
     assert r2["configured"] is True
     assert r2["data"]["markdown"] == "hello"

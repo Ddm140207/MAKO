@@ -34,7 +34,8 @@ class ToolRegistry:
             return {"ok": False, "error": f"unknown tool {name}"}
         if spec.required_permissions:
             perms = set(permissions or [])
-            if not set(spec.required_permissions).issubset(perms):
+            granted = name in perms or set(spec.required_permissions).issubset(perms)
+            if not granted:
                 return {"ok": False, "error": "permission denied", "required": spec.required_permissions}
         if spec.handler is None:
             return {"ok": False, "error": f"tool {name} has no handler"}
