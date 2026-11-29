@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { motion, AnimatePresence } from "framer-motion";
-import { Globe2, Handshake, Truck, Wallet, ArrowUpRight, Plus, Camera, Image as ImageIcon, File, Brain, Mic, MicOff, Paperclip } from "lucide-react";
+import { Globe2, Handshake, Truck, Wallet, ArrowUpRight, Plus, Camera, Image as ImageIcon, File, Brain, Mic, MicOff, Paperclip, ChevronDown } from "lucide-react";
 import MakoOrb from "@/components/mako-orb";
 import HomeGreeting from "@/components/home-greeting";
 import { StatusPill } from "@/components/ui-kit";
@@ -29,6 +29,7 @@ export default function NewTaskPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"work" | "plan" | "chat">("work");
+  const [modeOpen, setModeOpen] = useState(false);
   const [chatReply, setChatReply] = useState("");
   const [planTasks, setPlanTasks] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -154,23 +155,38 @@ export default function NewTaskPage() {
         <HomeGreeting />
       </motion.div>
 
-      <div className="mt-6 flex items-center justify-center gap-1 rounded-full border border-border bg-card p-1">
-        {(["work", "plan", "chat"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => setMode(m)}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {m === "work" ? "Trabajo" : m === "plan" ? "Plan" : "Chat"}
-          </button>
-        ))}
+      <div className="relative mt-6">
+        <button
+          type="button"
+          onClick={() => setModeOpen((v) => !v)}
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium transition hover:bg-accent"
+        >
+          {mode === "work" ? "Trabajo" : mode === "plan" ? "Plan" : "Chat"}
+          <ChevronDown size={12} className={modeOpen ? "rotate-180" : ""} />
+        </button>
+        <AnimatePresence>
+          {modeOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.15 }}
+              className="absolute left-1/2 top-full z-20 mt-2 w-40 -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-card p-1 shadow-lg"
+            >
+              {(["work", "plan", "chat"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => { setMode(m); setModeOpen(false); }}
+                  className={`flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium transition ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+                >
+                  {m === "work" ? "Trabajo" : m === "plan" ? "Plan" : "Chat"}
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        {mode === "work" && "MAKO ejecuta la tarea desde el primer mensaje."}
-        {mode === "plan" && "MAKO arma el plan y espera tu permiso para ejecutar."}
-        {mode === "chat" && "Conversa con MAKO sin ejecutar nada."}
-      </p>
 
       <form onSubmit={form.handleSubmit(submit)} className="mt-8 w-full">
         <div className="liquid-glass rounded-3xl p-4 text-left transition-shadow focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--foreground)_8%,transparent)]">
@@ -182,31 +198,33 @@ export default function NewTaskPage() {
             className="min-h-[150px] resize-none border-0 bg-transparent px-2 text-base shadow-none focus-visible:ring-0"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-            <div className="relative">
-              <Button type="button" variant="ghost" size="sm" className="gap-2" onClick={() => setAttachOpen((v) => !v)}>
-                <Plus size={15} /> Adjuntar
-              </Button>
-              <AnimatePresence>
-                {attachOpen && (
-                  <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="absolute bottom-10 left-0 z-20 w-48 rounded-xl border border-border bg-card p-1 shadow-lg">
-                    <button type="button" onClick={() => openFilePicker("camera")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Camera size={15} /> Cámara</button>
-                    <button type="button" onClick={() => openFilePicker("image")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><ImageIcon size={15} /> Fotos</button>
-                    <button type="button" onClick={() => openFilePicker("file")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><File size={15} /> Archivos</button>
-                    <button type="button" onClick={() => { const current = form.getValues("objective"); form.setValue("objective", `${current}${current ? "\n" : ""}Complementos: `, { shouldValidate: true }); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Paperclip size={15} /> Complementos</button>
-                    <button type="button" onClick={() => { setThinkMore((v) => !v); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Brain size={15} /> Pensar más {thinkMore ? "sí" : "no"}</button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
-            </div>
-
             <div className="flex items-center gap-2">
               {thinkMore && <span className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">Razonamiento profundo</span>}
               <Button type="button" variant="ghost" size="icon" onClick={toggleRecording} disabled={transcribing} aria-label="Dictar por voz">
                 {recording ? <MicOff size={16} className="text-red-500" /> : <Mic size={16} />}
               </Button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Button type="button" variant="ghost" size="sm" className="gap-2" onClick={() => setAttachOpen((v) => !v)}>
+                  <Plus size={15} /> Adjuntar
+                </Button>
+                <AnimatePresence>
+                  {attachOpen && (
+                    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="absolute bottom-10 right-0 z-20 w-48 rounded-xl border border-border bg-card p-1 shadow-lg">
+                      <button type="button" onClick={() => openFilePicker("camera")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Camera size={15} /> Cámara</button>
+                      <button type="button" onClick={() => openFilePicker("image")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><ImageIcon size={15} /> Fotos</button>
+                      <button type="button" onClick={() => openFilePicker("file")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><File size={15} /> Archivos</button>
+                      <button type="button" onClick={() => { const current = form.getValues("objective"); form.setValue("objective", `${current}${current ? "\n" : ""}Complementos: `, { shouldValidate: true }); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Paperclip size={15} /> Complementos</button>
+                      <button type="button" onClick={() => { setThinkMore((v) => !v); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Brain size={15} /> Pensar más {thinkMore ? "sí" : "no"}</button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
+              </div>
               <Button type="submit" disabled={loading || transcribing} className="gap-2">
-                {loading ? "Trabajando en ello…" : transcribing ? "Escuchando…" : "Empezar"}
+                {loading ? "Trabajando en ello…" : transcribing ? "Escuchando…" : mode === "work" ? "Empezar" : mode === "plan" ? "Planear" : "Enviar"}
                 <ArrowUpRight size={15} />
               </Button>
             </div>

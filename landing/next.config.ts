@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    const appUrl = process.env.APP_PROXY_URL || "http://127.0.0.1:3000";
+    const appUrl = process.env.APP_PROXY_URL || "https://mako-frontend-838539051108.us-central1.run.app";
     return [
       { source: "/app", destination: `${appUrl}/app` },
       { source: "/app/:path*", destination: `${appUrl}/app/:path*` },
