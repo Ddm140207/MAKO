@@ -59,14 +59,15 @@ async def test_configured_adapter_modes(monkeypatch):
     a = FirecrawlAdapter()
     monkeypatch.setattr(a.settings, "FIRECRAWL_API_KEY", "test-key")
     class FakeClient:
-        def search(self, q, limit=5):
+        def search(self, q, limit=5, timeout=30):
             return {"results": [{"title": "supplier", "url": "https://example.com"}]}
         def scrape(self, url, **kw):
             return {"markdown": "specs"}
     monkeypatch.setattr(a, "_client", lambda: FakeClient())
     r = a.search("solar")
     assert r["configured"] is True
-    assert r["results"]["results"][0]["title"] == "supplier"
+    assert r["results"][0]["title"] == "supplier"
+    assert r["results"][0]["url"] == "https://example.com"
 
     # ElevenLabs configured mode
     from app.integrations.elevenlabs import ElevenLabsAdapter

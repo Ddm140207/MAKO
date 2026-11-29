@@ -72,8 +72,15 @@ class TaskEngine:
 
     async def decompose_objective(self, workspace_id: uuid.UUID, objective: str, operation_id: uuid.UUID | None = None) -> list[Task]:
         """Chief Agent: plan objective into tasks. Uses LLM if configured else deterministic."""
-        from app.domains.agents.graph import ChiefAgentGraph
-        plan = await ChiefAgentGraph(self.llm).run(objective)
+        plan = None
+        if self.llm.configured:
+            try:
+                from app.domains.agents.graph import ChiefAgentGraph
+                plan = await ChiefAgentGraph(self.llm).run(objective)
+            except Exception:
+                plan = None
+        if not plan:
+            plan = await self._plan(objective)
         created = []
         for step in plan:
             t = await self.create_task(TaskCreate(

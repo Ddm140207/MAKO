@@ -13,6 +13,24 @@ def event_loop():
     yield loop
     loop.close()
 
+
+class _FakeFirecrawlClient:
+    def search(self, query, limit=5, **kwargs):
+        return {"web": [{"title": "Mock Supplier", "url": "https://example.com", "description": "test"}]}
+
+    def scrape(self, url, **kwargs):
+        return {"markdown": "mock"}
+
+
+@pytest.fixture(autouse=True)
+def _block_real_firecrawl(monkeypatch):
+    # Never call the live Firecrawl API during pytest.
+    monkeypatch.setattr(
+        "app.integrations.firecrawl.FirecrawlAdapter._client",
+        lambda self: _FakeFirecrawlClient(),
+    )
+
+
 @pytest.fixture(autouse=True)
 async def reset_db():
     async with engine.begin() as conn:

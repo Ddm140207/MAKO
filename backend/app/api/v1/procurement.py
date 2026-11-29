@@ -217,15 +217,18 @@ async def settle_po(po_id: UUID, req: SettlementRequest, db: AsyncSession = Depe
     po = await owned(db, PurchaseOrder, po_id, ws)
     from app.integrations.solana import SolanaAdapter
     sol = SolanaAdapter()
-    exec_res = sol.transfer_sol(po.supplier_id and str(po.supplier_id) or "", req.amount_sol) if req.amount_sol > 0 else {"ok": True, "skipped": True}
-    esc = Escrow(workspace_id=ws, purchase_order_id=po.id, amount_usd=po.total_usd, counterparty=(str(po.supplier_id) if po.supplier_id else None), status="funded")
+    # Settlement requires approval; do not auto-transfer funds.
+    from app.models.approvals import Approval
+    ap = Approval(workspace_id=ws, requested_by=payload.get("sub", "system"), status="pending", reason=f"Settle PO {po.id} requires approval")
+    db.add(ap)
+    esc = Escrow(workspace_id=ws, purchase_order_id=po.id, amount_usd=po.total_usd, counterparty=(str(po.supplier_id) if po.supplier_id else None), status="pending_approval")
     db.add(esc)
     await db.flush()
-    tx = Transaction(workspace_id=ws, kind="settlement", amount_usd=po.total_usd, currency="USDC", status=TxStatus.submitted if exec_res.get("ok") else TxStatus.failed, counterparty=(str(po.supplier_id) if po.supplier_id else None), signature=exec_res.get("signature"), metadata_={"po_id": str(po.id), "escrow_id": str(esc.id), "exec": exec_res})
+    tx = Transaction(workspace_id=ws, kind="settlement", amount_usd=po.total_usd, currency="USDC", status=TxStatus.pending, counterparty=(str(po.supplier_id) if po.supplier_id else None), metadata_={"po_id": str(po.id), "escrow_id": str(esc.id), "approval_id": str(ap.id)})
     db.add(tx)
-    po.status = PurchaseOrderStatus.confirmed
     await db.commit()
     await db.refresh(esc)
     await db.refresh(tx)
-    await record_audit(db, ws, payload.get("sub", "system"), "procurement.settled", str(po.id), {"escrow_id": str(esc.id), "transaction_id": str(tx.id)})
-    return {"po_id": str(po.id), "status": po.status.value, "escrow_id": str(esc.id), "transaction_id": str(tx.id), "exec": exec_res}
+    await db.refresh(ap)
+    await record_audit(db, ws, payload.get("sub", "system"), "procurement.settle_approval_required", str(po.id), {"escrow_id": str(esc.id), "transaction_id": str(tx.id), "approval_id": str(ap.id)})
+    return {"po_id": str(po.id), "status": "approval_required", "approval_id": str(ap.id), "escrow_id": str(esc.id), "transaction_id": str(tx.id)}

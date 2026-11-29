@@ -33,5 +33,5 @@ async def test_procurement_lifecycle(client):
 
     settle = await client.post(f"/api/v1/procurement/purchase-orders/{pid}/settle", headers=h, json={"amount_sol": 0})
     assert settle.status_code == 200
-    assert settle.json()["status"] == "confirmed"
+    assert settle.json()["status"] == "approval_required"
     assert "escrow_id" in settle.json()

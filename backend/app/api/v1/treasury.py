@@ -112,18 +112,23 @@ async def transfer(req: TransferRequest, db: AsyncSession = Depends(get_db), pay
 
     pres = await db.execute(select(SpendingPolicy).where(SpendingPolicy.workspace_id == wuuid))
     policy = pres.scalar_one_or_none()
+    threshold = (policy.approval_threshold_usd if policy else 0) or 0
+    # Default: require approval for any amount when no explicit threshold is set (safe default)
+    if threshold == 0:
+        threshold = 0.01
     if policy:
         if policy.max_transaction_usd and req.amount_usd > policy.max_transaction_usd:
             raise HTTPException(400, "exceeds max transaction")
-        if policy.approval_threshold_usd and req.amount_usd >= policy.approval_threshold_usd:
-            from app.models.approvals import Approval
-            ap = Approval(workspace_id=wuuid, requested_by=payload.get("sub", "system"), status="pending", reason=f"Transfer {req.amount_usd} USDC requires approval")
-            db.add(ap)
-            await db.commit()
-            await db.refresh(ap)
-            await record_audit(db, wuuid, payload.get("sub", "system"), "transfer.approval_required", str(ap.id), {"amount": req.amount_usd})
-            await notify(db, wuuid, "financial", "Approval required", f"Transfer of {req.amount_usd} USDC requires approval")
-            return {"status": "approval_required", "approval_id": str(ap.id)}
+    if req.amount_usd >= threshold:
+        from app.models.approvals import Approval
+        ap = Approval(workspace_id=wuuid, requested_by=payload.get("sub", "system"), status="pending", reason=f"Transfer {req.amount_usd} USDC requires approval")
+        db.add(ap)
+        await db.commit()
+        await db.refresh(ap)
+        await record_audit(db, wuuid, payload.get("sub", "system"), "transfer.approval_required", str(ap.id), {"amount": req.amount_usd})
+        await notify(db, wuuid, "financial", "Approval required", f"Transfer of {req.amount_usd} USDC requires approval")
+        return {"status": "approval_required", "approval_id": str(ap.id)}
+    if policy:
         # daily limit
         if policy.daily_limit_usd:
             start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -170,14 +175,18 @@ async def create_escrow(req: EscrowCreate, db: AsyncSession = Depends(get_db), p
     if not ws:
         raise HTTPException(400, "no workspace")
     wuuid = UUID(ws)
-    exec_res = await sol.transfer_sol(req.counterparty or "", req.amount_sol) if (req.amount_sol > 0 and req.counterparty) else {"ok": True, "skipped": True}
-    esc = Escrow(workspace_id=wuuid, amount_usd=req.amount_usd, counterparty=req.counterparty, status="funded")
+    # Escrow requires approval before any funds move
+    from app.models.approvals import Approval
+    ap = Approval(workspace_id=wuuid, requested_by=payload.get("sub", "system"), status="pending", reason=f"Escrow {req.amount_usd} USDC requires approval")
+    db.add(ap)
+    esc = Escrow(workspace_id=wuuid, amount_usd=req.amount_usd, counterparty=req.counterparty, status="pending_approval")
     db.add(esc)
     await db.commit()
     await db.refresh(esc)
-    await record_audit(db, wuuid, payload.get("sub", "system"), "escrow.created", str(esc.id), {"amount": req.amount_usd})
-    await notify(db, wuuid, "financial", "Escrow funded", f"{req.amount_usd} USDC escrow created")
-    return {"id": str(esc.id), "status": esc.status, "exec": exec_res}
+    await db.refresh(ap)
+    await record_audit(db, wuuid, payload.get("sub", "system"), "escrow.approval_required", str(esc.id), {"amount": req.amount_usd})
+    await notify(db, wuuid, "financial", "Approval required", f"Escrow of {req.amount_usd} USDC requires approval")
+    return {"id": str(esc.id), "status": esc.status, "approval_id": str(ap.id)}
 
 @router.post("/escrow/{escrow_id}/release")
 async def release_escrow(escrow_id: UUID, db: AsyncSession = Depends(get_db), payload=Depends(get_token_payload), _=Depends(require_roles("member", "admin", "owner"))):

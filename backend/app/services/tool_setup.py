@@ -80,8 +80,8 @@ def register_tools():
     registry.register(ToolSpec("solana.balance", "Get SOL balance", ["finance"], handler=_sol_balance))
     registry.register(ToolSpec("solana.usdc_balance", "Get USDC balance", ["finance"], handler=_sol_usdc))
     registry.register(ToolSpec("solana.verify_tx", "Verify Solana transaction", ["finance"], handler=_sol_verify))
-    registry.register(ToolSpec("solana.transfer_sol", "Transfer SOL (requires signer)", ["finance", "admin"], handler=_sol_transfer))
-    registry.register(ToolSpec("solana.transfer_usdc", "Transfer USDC (requires signer)", ["finance", "admin"], handler=_sol_transfer_usdc))
+    # Transfer tools intentionally NOT registered: agents must never move funds directly.
+    # Transfers go through the treasury API with human approval.
     registry.register(ToolSpec("compliance.check", "Compliance review of evidence", ["compliance"], handler=_compliance_check))
     registry.register(ToolSpec("risk.assess", "Risk assessment", ["risk"], handler=_risk_assess))
     registry.register(ToolSpec("knowledge.search", "Retrieve business knowledge via RAG", ["research"], handler=_knowledge_search))

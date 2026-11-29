@@ -122,14 +122,15 @@ def test_firecrawl_configured_mock(monkeypatch):
     fc = FirecrawlAdapter()
     monkeypatch.setattr(fc.settings, "FIRECRAWL_API_KEY", "key")
     class Fake:
-        def search(self, query, limit=5):
+        def search(self, query, limit=5, timeout=30):
             return {"results": [{"title": "supplier", "url": "https://example.com"}]}
         def scrape(self, url, **kw):
             return {"markdown": "hello"}
     monkeypatch.setattr(fc, "_client", lambda: Fake())
     r = fc.search("solar")
     assert r["configured"] is True
-    assert r["results"]["results"][0]["title"] == "supplier"
+    assert r["results"][0]["title"] == "supplier"
+    assert r["results"][0]["url"] == "https://example.com"
     r2 = fc.scrape("https://example.com")
     assert r2["configured"] is True
     assert r2["data"]["markdown"] == "hello"
