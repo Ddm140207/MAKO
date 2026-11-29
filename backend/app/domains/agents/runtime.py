@@ -14,6 +14,9 @@ from app.core.events import broker
 def _tool_failed(res: Any) -> bool:
     if not isinstance(res, dict):
         return True
+    if res.get("configured") is False:
+        # integración sin key (p. ej. CI): modo degradado, no cuenta como falla
+        return False
     return res.get("ok") is False or bool(res.get("error"))
 
 
