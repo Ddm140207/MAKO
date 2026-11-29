@@ -128,6 +128,12 @@ async def google_login(request: Request, req: GoogleLoginRequest, db: AsyncSessi
         name = info.get("name") or email.split("@")[0]
         # random password: Google accounts cannot log in with a password
 
+        user = User(email=email, full_name=name, hashed_password=hash_password(secrets.token_urlsafe(32)))
+        db.add(user)
+        await db.flush()
+        token = await create_org_for_user(db, user, f"{name}'s workspace")
+        return TokenResponse(access_token=token)
+    return TokenResponse(access_token=await _token_for_user(db, user))
 
 @router.get("/google/login")
 async def google_login_redirect():
