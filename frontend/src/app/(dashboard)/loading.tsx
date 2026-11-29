@@ -1,9 +1,12 @@
+"use client";
 import { Sk, SkeletonRows } from "@/components/ui-kit";
+import { useLang } from "@/components/providers/language-provider";
 
 /** Shown while a dashboard screen is loading. */
 export default function Loading() {
+  const { t } = useLang();
   return (
-    <div className="space-y-6" role="status" aria-label="Cargando">
+    <div className="space-y-6" role="status" aria-label={t("shell.common.loading", "Loading")}>
       <div className="space-y-2">
         <Sk className="h-9 w-56" />
         <Sk className="h-4 w-80 max-w-full" />

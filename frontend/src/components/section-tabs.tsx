@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { sectionFor } from "@/lib/sections";
+import { sectionFor, useSections } from "@/lib/sections";
 import { cn } from "@/lib/utils";
 
 export function usePendingApprovals() {
@@ -15,7 +15,9 @@ export function usePendingApprovals() {
 /** Tabs for the screens inside the current section. Hidden when a section has one screen. */
 export default function SectionTabs() {
   const path = usePathname();
-  const section = sectionFor(path);
+  const sections = useSections();
+  const sectionKey = sectionFor(path)?.key;
+  const section = sections.find((s) => s.key === sectionKey);
   const pending = usePendingApprovals();
   if (!section || section.tabs.length < 2) return null;
 

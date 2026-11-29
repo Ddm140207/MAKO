@@ -2,23 +2,25 @@
 import { useQuery } from "@tanstack/react-query";
 import { Briefcase } from "lucide-react";
 import { api } from "@/lib/api";
+import { useLang } from "@/components/providers/language-provider";
 import { EmptyState, Item, PageHeader, SkeletonCards, Stagger, StatusPill, timeAgo } from "@/components/ui-kit";
 import type { Operation } from "@/types";
 
 export default function OperationsPage() {
+  const { t } = useLang();
   const { data, isLoading } = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data, refetchInterval: 8000 });
   const ops: Operation[] = Array.isArray(data) ? data : [];
 
   return (
     <Stagger className="space-y-6">
       <Item>
-        <PageHeader title="Pedidos" subtitle="Cada solicitud que hiciste, de principio a fin." />
+        <PageHeader title={t("trade.operations.title", "Orders")} subtitle={t("trade.operations.subtitle", "Every request you've made, from start to finish.")} />
       </Item>
       {isLoading ? (
         <SkeletonCards n={4} />
       ) : ops.length === 0 ? (
         <Item>
-          <EmptyState icon={Briefcase} title="Aún no hay pedidos" text="Cuando le pidas algo a MAKO, aparecerá aquí." href="/new-task" cta="Hacer una solicitud" />
+          <EmptyState icon={Briefcase} title={t("trade.operations.emptyTitle", "No orders yet")} text={t("trade.operations.emptyText", "When you ask MAKO for something, it will show up here.")} href="/new-task" cta={t("trade.operations.emptyCta", "Make a request")} />
         </Item>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">

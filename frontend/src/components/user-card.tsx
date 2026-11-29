@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { clearToken } from "@/lib/api";
 import { useMe } from "@/hooks/use-me";
 import { Sk } from "@/components/ui-kit";
+import { useLang } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
 
 function initials(name: string, email: string) {
@@ -22,6 +23,7 @@ export default function UserCard({ collapsed }: { collapsed: boolean }) {
   console.log("UserCard mounted, collapsed:", collapsed);
   const router = useRouter();
   const qc = useQueryClient();
+  const { t } = useLang();
   const { name, email, isLoading } = useMe();
   const showSkeleton = isLoading && !name && !email;
 
@@ -39,7 +41,7 @@ export default function UserCard({ collapsed }: { collapsed: boolean }) {
 
   if (collapsed) {
     return (
-      <button type="button" onClick={logout} title="Cerrar sesión" aria-label="Cerrar sesión" className="mx-auto flex flex-col items-center gap-2">
+      <button type="button" onClick={logout} title={t("shell.user.signOut", "Sign out")} aria-label={t("shell.user.signOut", "Sign out")} className="mx-auto flex flex-col items-center gap-2">
         {avatar}
         <LogOut size={14} className="text-muted-foreground" />
       </button>
@@ -57,7 +59,7 @@ export default function UserCard({ collapsed }: { collapsed: boolean }) {
           </div>
         ) : (
           <>
-            <p className="truncate text-sm font-medium">{name || "Mi cuenta"}</p>
+            <p className="truncate text-sm font-medium">{name || t("shell.user.myAccount", "My account")}</p>
             <p className="truncate text-[11px] text-muted-foreground">{email}</p>
           </>
         )}
@@ -65,8 +67,8 @@ export default function UserCard({ collapsed }: { collapsed: boolean }) {
       <button
         type="button"
         onClick={logout}
-        title="Cerrar sesión"
-        aria-label="Cerrar sesión"
+        title={t("shell.user.signOut", "Sign out")}
+        aria-label={t("shell.user.signOut", "Sign out")}
         className={cn("rounded-lg p-2 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground")}
       >
         <LogOut size={15} />

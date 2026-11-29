@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
+import { useLang } from "@/components/providers/language-provider";
 import type { Agent } from "@/types";
 
 export default function AgentsPage() {
+  const { t } = useLang();
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["agents"], queryFn: async () => (await api.get("/api/v1/agents")).data });
   const agents = Array.isArray(data) ? data : [];
@@ -41,33 +43,33 @@ export default function AgentsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Equipo de IA</h1>
-        <p className="text-muted-foreground">Los agentes que trabajan para ti: qué hace cada uno y a qué tiene acceso.</p>
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight">{t("system.agents.title", "AI team")}</h1>
+        <p className="text-muted-foreground">{t("system.agents.subtitle", "The agents that work for you: what each one does and what it can access.")}</p>
       </div>
       <Card className="bg-card border-border">
-        <CardHeader><CardTitle>Crear agente</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("system.agents.create", "Create agent")}</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit((values) => create.mutate(values))} className="flex gap-3 items-end">
             <div className="flex-1">
-              <Label>Nombre</Label>
+              <Label>{t("system.agents.name", "Name")}</Label>
               <Input {...form.register("name")} className="bg-muted border-border" />
             </div>
             <div className="flex-1">
-              <Label>Rol</Label>
+              <Label>{t("system.agents.role", "Role")}</Label>
               <Input {...form.register("role")} className="bg-muted border-border" />
             </div>
-            <Button type="submit" disabled={create.isPending}>Agregar</Button>
+            <Button type="submit" disabled={create.isPending}>{t("system.agents.add", "Add")}</Button>
           </form>
         </CardContent>
       </Card>
       <Card className="bg-card border-border">
-        <CardHeader><CardTitle>Memoria del agente</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("system.agents.memory", "Agent memory")}</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={memoryForm.handleSubmit((values) => upsertMemory.mutate(values))} className="space-y-3">
-            <div className="space-y-2"><Label>Nombre del agente</Label><Input value={memoryAgent} onChange={(e) => setMemoryAgent(e.target.value)} className="bg-muted border-border" /></div>
-            <div className="space-y-2"><Label>Clave</Label><Input {...memoryForm.register("key")} className="bg-muted border-border" /></div>
-            <div className="space-y-2"><Label>Valor (JSON)</Label><Input {...memoryForm.register("value")} className="bg-muted border-border" /></div>
-            <Button type="submit" disabled={upsertMemory.isPending}>Guardar memoria</Button>
+            <div className="space-y-2"><Label>{t("system.agents.agentName", "Agent name")}</Label><Input value={memoryAgent} onChange={(e) => setMemoryAgent(e.target.value)} className="bg-muted border-border" /></div>
+            <div className="space-y-2"><Label>{t("system.agents.key", "Key")}</Label><Input {...memoryForm.register("key")} className="bg-muted border-border" /></div>
+            <div className="space-y-2"><Label>{t("system.agents.valueJson", "Value (JSON)")}</Label><Input {...memoryForm.register("value")} className="bg-muted border-border" /></div>
+            <Button type="submit" disabled={upsertMemory.isPending}>{t("system.agents.saveMemory", "Save memory")}</Button>
           </form>
           <div className="space-y-1">
             {memoryList.map((m: { id: string; key: string; value: unknown }) => (
@@ -82,9 +84,9 @@ export default function AgentsPage() {
           <Card key={a.id} className="bg-card border-border">
             <CardHeader><CardTitle className="text-base">{a.name}</CardTitle></CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              <div>Rol: {a.role}</div>
-              <div>Modelo: {a.model}</div>
-              <div>Herramientas: {(a.tools || []).join(", ") || "ninguna"}</div>
+              <div>{t("system.agents.role", "Role")}: {a.role}</div>
+              <div>{t("system.agents.model", "Model")}: {a.model}</div>
+              <div>{t("system.agents.tools", "Tools")}: {(a.tools || []).join(", ") || t("system.agents.none", "none")}</div>
             </CardContent>
           </Card>
         ))}

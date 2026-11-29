@@ -14,19 +14,14 @@ import { Globe2, Handshake, Truck, Wallet, ArrowUpRight, Plus, Camera, Image as 
 import MakoOrb from "@/components/mako-orb";
 import HomeGreeting from "@/components/home-greeting";
 import { StatusPill } from "@/components/ui-kit";
+import { useLang } from "@/components/providers/language-provider";
 
 const schema = z.object({ objective: z.string().min(10) });
 type FormValues = z.infer<typeof schema>;
 
-const suggestions = [
-  { icon: Globe2, title: "Encontrar proveedores", text: "Busca y compara proveedores de un producto que necesito comprar." },
-  { icon: Handshake, title: "Conseguir mejor precio", text: "Contacta proveedores, compara ofertas y negocia mejores condiciones." },
-  { icon: Truck, title: "Planear el envío", text: "Planea la entrega y los requisitos de importación de principio a fin." },
-  { icon: Wallet, title: "Preparar un pago", text: "Deja listo un pago en USDC para que yo lo apruebe." },
-];
-
 export default function NewTaskPage() {
   const router = useRouter();
+  const { t } = useLang();
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"work" | "plan" | "chat">("work");
   const [modeOpen, setModeOpen] = useState(false);
@@ -42,6 +37,13 @@ export default function NewTaskPage() {
   const fileModeRef = useRef<"file" | "image" | "camera">("file");
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { objective: "" } });
 
+  const suggestions = [
+    { icon: Globe2, title: t("shell.newTask.suggestion.findSuppliers.title", "Find suppliers"), text: t("shell.newTask.suggestion.findSuppliers.text", "Find and compare suppliers for a product I need to buy.") },
+    { icon: Handshake, title: t("shell.newTask.suggestion.betterPrice.title", "Get a better price"), text: t("shell.newTask.suggestion.betterPrice.text", "Contact suppliers, compare offers, and negotiate better terms.") },
+    { icon: Truck, title: t("shell.newTask.suggestion.planShipping.title", "Plan shipping"), text: t("shell.newTask.suggestion.planShipping.text", "Plan delivery and import requirements from start to finish.") },
+    { icon: Wallet, title: t("shell.newTask.suggestion.preparePayment.title", "Prepare a payment"), text: t("shell.newTask.suggestion.preparePayment.text", "Get a USDC payment ready for my approval.") },
+  ];
+
   const { data: operations } = useQuery({ queryKey: ["recent-operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
   const recent = Array.isArray(operations) ? operations.slice(0, 3) : [];
 
@@ -51,13 +53,13 @@ export default function NewTaskPage() {
     setChatReply("");
     setPlanTasks([]);
     try {
-      const objective = thinkMore ? `${values.objective} (Piensa con más profundidad y entrega un plan detallado.)` : values.objective;
+      const objective = thinkMore ? `${values.objective}${t("shell.newTask.deepThinkSuffix", " (Think more deeply and provide a detailed plan.)")}` : values.objective;
       if (mode === "chat") {
         const { data } = await api.post("/api/v1/operations/run", { objective, mode: "chat" });
-        setChatReply(data?.reply || "Sin respuesta");
+        setChatReply(data?.reply || t("shell.newTask.noReply", "No response"));
       } else if (mode === "plan") {
         const { data } = await api.post("/api/v1/operations/run", { objective, mode: "plan" });
-        const tasks = Array.isArray(data?.tasks) ? data.tasks.map((t: { title?: string }) => t.title || "Tarea") : [];
+        const tasks = Array.isArray(data?.tasks) ? data.tasks.map((task: { title?: string }) => task.title || t("shell.newTask.fallbackTaskTitle", "Task")) : [];
         setPlanTasks(tasks);
       } else {
         await api.post("/api/v1/operations/run", { objective, mode: "work" });
@@ -65,7 +67,7 @@ export default function NewTaskPage() {
       }
     } catch (err: unknown) {
       const e = err as { response?: { data?: { detail?: string } } };
-      setError(e?.response?.data?.detail || "No pudimos iniciar la solicitud. Inténtalo de nuevo.");
+      setError(e?.response?.data?.detail || t("shell.newTask.error.startRequest", "We couldn't start the request. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -81,9 +83,9 @@ export default function NewTaskPage() {
       const base64 = btoa(String.fromCharCode(...new Uint8Array(content)));
       await api.post("/api/v1/integrations/storage/save", { filename: file.name, content_base64: base64 });
       const current = form.getValues("objective");
-      form.setValue("objective", `${current}${current ? "\n" : ""}[Adjunto: ${file.name}]`, { shouldValidate: true });
+      form.setValue("objective", `${current}${current ? "\n" : ""}[${t("shell.newTask.attached", "Attached")}: ${file.name}]`, { shouldValidate: true });
     } catch {
-      setError("No pudimos adjuntar el archivo");
+      setError(t("shell.newTask.error.attachFile", "We couldn't attach the file"));
     }
   }
 
@@ -134,7 +136,7 @@ export default function NewTaskPage() {
             setError(data.error);
           }
         } catch {
-          setError("No pudimos transcribir la voz");
+          setError(t("shell.newTask.error.transcribeVoice", "We couldn't transcribe the voice"));
         } finally {
           setTranscribing(false);
           stream.getTracks().forEach((track) => track.stop());
@@ -144,7 +146,7 @@ export default function NewTaskPage() {
       mediaRecorderRef.current = recorder;
       setRecording(true);
     } catch {
-      setError("No se permitió el acceso al micrófono");
+      setError(t("shell.newTask.error.microphoneDenied", "Microphone access was not allowed"));
     }
   }
 
@@ -157,34 +159,34 @@ export default function NewTaskPage() {
 
       <form onSubmit={form.handleSubmit(submit)} className="mt-8 w-full">
         <div className="liquid-glass rounded-3xl p-4 text-left transition-shadow focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--foreground)_8%,transparent)]">
-          <Label htmlFor="objective" className="sr-only">Qué necesitas</Label>
+          <Label htmlFor="objective" className="sr-only">{t("shell.newTask.objectiveLabel", "What you need")}</Label>
           <Textarea
             id="objective"
             {...form.register("objective")}
-            placeholder="Ej: Necesito 200 paneles solares industriales de fabricantes asiáticos, al mejor costo total puesto en Costa Rica."
+            placeholder={t("shell.newTask.placeholder", "E.g.: I need 200 industrial solar panels from Asian manufacturers, at the best total cost delivered in Costa Rica.")}
             className="min-h-[150px] resize-none border-0 bg-transparent px-2 text-base shadow-none focus-visible:ring-0"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
             <div className="flex items-center gap-2">
               <div className="relative">
                 <Button type="button" variant="ghost" size="sm" className="gap-2" onClick={() => setAttachOpen((v) => !v)}>
-                  <Plus size={15} /> Adjuntar
+                  <Plus size={15} /> {t("shell.newTask.attach", "Attach")}
                 </Button>
                 <AnimatePresence>
                   {attachOpen && (
                     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="absolute bottom-10 left-0 z-20 w-48 rounded-xl border border-border bg-card p-1 shadow-lg">
-                      <button type="button" onClick={() => openFilePicker("camera")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Camera size={15} /> Cámara</button>
-                      <button type="button" onClick={() => openFilePicker("image")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><ImageIcon size={15} /> Fotos</button>
-                      <button type="button" onClick={() => openFilePicker("file")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><File size={15} /> Archivos</button>
-                      <button type="button" onClick={() => { const current = form.getValues("objective"); form.setValue("objective", `${current}${current ? "\n" : ""}Complementos: `, { shouldValidate: true }); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Paperclip size={15} /> Complementos</button>
-                      <button type="button" onClick={() => { setThinkMore((v) => !v); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Brain size={15} /> Pensar más {thinkMore ? "sí" : "no"}</button>
+                      <button type="button" onClick={() => openFilePicker("camera")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Camera size={15} /> {t("shell.newTask.camera", "Camera")}</button>
+                      <button type="button" onClick={() => openFilePicker("image")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><ImageIcon size={15} /> {t("shell.newTask.photos", "Photos")}</button>
+                      <button type="button" onClick={() => openFilePicker("file")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><File size={15} /> {t("shell.newTask.files", "Files")}</button>
+                      <button type="button" onClick={() => { const current = form.getValues("objective"); form.setValue("objective", `${current}${current ? "\n" : ""}${t("shell.newTask.addOns", "Add-ons")}: `, { shouldValidate: true }); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Paperclip size={15} /> {t("shell.newTask.addOns", "Add-ons")}</button>
+                      <button type="button" onClick={() => { setThinkMore((v) => !v); setAttachOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-accent"><Brain size={15} /> {t("shell.newTask.thinkMore", "Think more")} {thinkMore ? t("shell.newTask.yes", "yes") : t("shell.newTask.no", "no")}</button>
                     </motion.div>
                   )}
                 </AnimatePresence>
                 <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
               </div>
-              {thinkMore && <span className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">Razonamiento profundo</span>}
-              <Button type="button" variant="ghost" size="icon" onClick={toggleRecording} disabled={transcribing} aria-label="Dictar por voz">
+              {thinkMore && <span className="rounded-full border border-border px-2 py-1 text-xs text-muted-foreground">{t("shell.newTask.deepReasoning", "Deep reasoning")}</span>}
+              <Button type="button" variant="ghost" size="icon" onClick={toggleRecording} disabled={transcribing} aria-label={t("shell.newTask.dictateVoice", "Dictate by voice")}>
                 {recording ? <MicOff size={16} className="text-red-500" /> : <Mic size={16} />}
               </Button>
             </div>
@@ -196,7 +198,7 @@ export default function NewTaskPage() {
                   onClick={() => setModeOpen((v) => !v)}
                   className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium transition hover:bg-accent"
                 >
-                  {mode === "work" ? "Trabajo" : mode === "plan" ? "Plan" : "Chat"}
+                  {mode === "work" ? t("shell.newTask.mode.work", "Work") : mode === "plan" ? t("shell.newTask.mode.plan", "Plan") : t("shell.newTask.mode.chat", "Chat")}
                   <ChevronDown size={12} className={modeOpen ? "rotate-180" : ""} />
                 </button>
                 <AnimatePresence>
@@ -215,7 +217,7 @@ export default function NewTaskPage() {
                           onClick={() => { setMode(m); setModeOpen(false); }}
                           className={`flex w-full items-center rounded-lg px-3 py-2 text-xs font-medium transition ${mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
                         >
-                          {m === "work" ? "Trabajo" : m === "plan" ? "Plan" : "Chat"}
+                          {m === "work" ? t("shell.newTask.mode.work", "Work") : m === "plan" ? t("shell.newTask.mode.plan", "Plan") : t("shell.newTask.mode.chat", "Chat")}
                         </button>
                       ))}
                     </motion.div>
@@ -223,7 +225,7 @@ export default function NewTaskPage() {
                 </AnimatePresence>
               </div>
               <Button type="submit" disabled={loading || transcribing} className="gap-2">
-                {loading ? "Trabajando en ello…" : transcribing ? "Escuchando…" : mode === "work" ? "Empezar" : mode === "plan" ? "Planear" : "Enviar"}
+                {loading ? t("shell.newTask.working", "Working on it…") : transcribing ? t("shell.newTask.listening", "Listening…") : mode === "work" ? t("shell.newTask.start", "Start") : mode === "plan" ? t("shell.newTask.plan", "Plan") : t("shell.newTask.send", "Send")}
                 <ArrowUpRight size={15} />
               </Button>
             </div>
@@ -238,7 +240,7 @@ export default function NewTaskPage() {
         )}
         {planTasks.length > 0 && (
           <div className="mt-4 rounded-2xl border border-border bg-card p-4 text-left text-sm">
-            <p className="mb-2 text-xs font-medium text-muted-foreground">Plan propuesto</p>
+            <p className="mb-2 text-xs font-medium text-muted-foreground">{t("shell.newTask.proposedPlan", "Proposed plan")}</p>
             <ul className="space-y-1">
               {planTasks.map((t, i) => (
                 <li key={i} className="flex items-start gap-2">
@@ -248,13 +250,13 @@ export default function NewTaskPage() {
               ))}
             </ul>
             <Button type="button" className="mt-3" onClick={() => { setMode("work"); form.handleSubmit(submit)(); }}>
-              Ejecutar plan
+              {t("shell.newTask.executePlan", "Execute plan")}
             </Button>
           </div>
         )}
       </form>
 
-      <p className="mt-8 text-sm text-muted-foreground">¿No sabes por dónde empezar? Prueba una de estas.</p>
+      <p className="mt-8 text-sm text-muted-foreground">{t("shell.newTask.suggestionIntro", "Not sure where to start? Try one of these.")}</p>
       <div className="mt-3 grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-2 lg:grid-cols-4">
         {suggestions.map((s) => {
           const Icon = s.icon;
@@ -271,8 +273,8 @@ export default function NewTaskPage() {
       {recent.length > 0 && (
         <div className="mt-10 w-full text-left">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-medium">Tus últimas solicitudes</h2>
-            <button type="button" onClick={() => router.push("/operations")} className="text-xs text-muted-foreground hover:text-foreground">Ver todas</button>
+            <h2 className="text-sm font-medium">{t("shell.newTask.recentRequests", "Your recent requests")}</h2>
+            <button type="button" onClick={() => router.push("/operations")} className="text-xs text-muted-foreground hover:text-foreground">{t("shell.newTask.viewAll", "View all")}</button>
           </div>
           <div className="space-y-2">
             {recent.map((op: { id: string; title: string; status: string }) => (

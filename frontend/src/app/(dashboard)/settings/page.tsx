@@ -10,38 +10,42 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { LANGUAGES } from "@/lib/i18n";
+import { useLang } from "@/components/providers/language-provider";
 import { AnimatePresence, motion } from "framer-motion";
-import { Building2, ChevronDown, Shield, User, Users } from "lucide-react";
-
-const inviteSchema = z.object({ email: z.string().email("Escribe un correo válido"), role: z.string().min(1) });
-const profileSchema = z.object({ full_name: z.string().min(1) });
-const orgSchema = z.object({
-  company_name: z.string().optional(),
-  website: z.string().optional(),
-  country: z.string().optional(),
-  currency: z.string().optional(),
-  timezone: z.string().optional(),
-  default_incoterm: z.string().optional(),
-  notification_email: z.string().optional(),
-  procurement_notes: z.string().optional(),
-});
-const policySchema = z.object({
-  monthly_budget_usd: z.number().min(0),
-  daily_limit_usd: z.number().min(0),
-  max_transaction_usd: z.number().min(0),
-  approval_threshold_usd: z.number().min(0),
-});
-
-const sections = [
-  { id: "profile", title: "Perfil", description: "Tu nombre y los datos personales de tu cuenta.", icon: User },
-  { id: "organization", title: "Empresa", description: "Datos de tu empresa y preferencias.", icon: Building2 },
-  { id: "team", title: "Equipo e invitaciones", description: "Miembros, roles y accesos.", icon: Users },
-  { id: "finance", title: "Finanzas y seguridad", description: "Límites de gasto y aprobaciones.", icon: Shield },
-];
+import { Building2, ChevronDown, Languages, Shield, User, Users } from "lucide-react";
 
 export default function SettingsPage() {
   const qc = useQueryClient();
+  const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState<string>("");
+
+  const inviteSchema = z.object({ email: z.string().email(t("core.validation.email", "Enter a valid email")), role: z.string().min(1) });
+  const profileSchema = z.object({ full_name: z.string().min(1) });
+  const orgSchema = z.object({
+    company_name: z.string().optional(),
+    website: z.string().optional(),
+    country: z.string().optional(),
+    currency: z.string().optional(),
+    timezone: z.string().optional(),
+    default_incoterm: z.string().optional(),
+    notification_email: z.string().optional(),
+    procurement_notes: z.string().optional(),
+  });
+  const policySchema = z.object({
+    monthly_budget_usd: z.number().min(0),
+    daily_limit_usd: z.number().min(0),
+    max_transaction_usd: z.number().min(0),
+    approval_threshold_usd: z.number().min(0),
+  });
+
+  const sections = [
+    { id: "profile", title: t("core.settings.section.profile.title", "Profile"), description: t("core.settings.section.profile.description", "Your name and personal account details."), icon: User },
+    { id: "organization", title: t("core.settings.section.organization.title", "Company"), description: t("core.settings.section.organization.description", "Your company details and preferences."), icon: Building2 },
+    { id: "team", title: t("core.settings.section.team.title", "Team and invitations"), description: t("core.settings.section.team.description", "Members, roles and access."), icon: Users },
+    { id: "finance", title: t("core.settings.section.finance.title", "Finance and security"), description: t("core.settings.section.finance.description", "Spending limits and approvals."), icon: Shield },
+    { id: "language", title: t("core.settings.section.language.title", "Language"), description: t("core.settings.section.language.description", "Choose your preferred language."), icon: Languages },
+  ];
 
   const { data: members } = useQuery({ queryKey: ["members"], queryFn: async () => (await api.get("/api/v1/members")).data });
   const { data: invites } = useQuery({ queryKey: ["invites"], queryFn: async () => (await api.get("/api/v1/members/invitations")).data });
@@ -85,23 +89,23 @@ export default function SettingsPage() {
     if (id === "profile") {
       return (
         <form onSubmit={profileForm.handleSubmit((v) => updateProfile.mutate(v))} className="max-w-md space-y-3">
-          <div className="space-y-2"><Label>Nombre completo</Label><Input {...profileForm.register("full_name")} className="bg-muted border-border" /></div>
-          <Button type="submit" disabled={updateProfile.isPending}>Guardar perfil</Button>
+          <div className="space-y-2"><Label>{t("core.field.fullName", "Full name")}</Label><Input {...profileForm.register("full_name")} className="bg-muted border-border" /></div>
+          <Button type="submit" disabled={updateProfile.isPending}>{t("core.settings.profile.save", "Save profile")}</Button>
         </form>
       );
     }
     if (id === "organization") {
       return (
         <form onSubmit={orgForm.handleSubmit((v) => saveOrg.mutate(v))} className="grid gap-3 md:grid-cols-2">
-          <div className="space-y-2"><Label>Nombre de la empresa</Label><Input {...orgForm.register("company_name")} placeholder="Acme Holdings" className="bg-muted border-border" /></div>
-          <div className="space-y-2"><Label>Sitio web</Label><Input {...orgForm.register("website")} placeholder="https://acme.com" className="bg-muted border-border" /></div>
-          <div className="space-y-2"><Label>País</Label><Input {...orgForm.register("country")} placeholder="Costa Rica" className="bg-muted border-border" /></div>
-          <div className="space-y-2"><Label>Moneda</Label><Input {...orgForm.register("currency")} placeholder="USD" className="bg-muted border-border" /></div>
-          <div className="space-y-2"><Label>Zona horaria</Label><Input {...orgForm.register("timezone")} placeholder="America/Costa_Rica" className="bg-muted border-border" /></div>
-          <div className="space-y-2"><Label>Incoterm por defecto</Label><Input {...orgForm.register("default_incoterm")} placeholder="FOB" className="bg-muted border-border" /></div>
-          <div className="space-y-2"><Label>Correo para avisos</Label><Input {...orgForm.register("notification_email")} placeholder="ops@acme.com" className="bg-muted border-border" /></div>
-          <div className="md:col-span-2"><Label>Notas de compras</Label><Input {...orgForm.register("procurement_notes")} placeholder="Condiciones de pago preferidas, reglas para proveedores..." className="bg-muted border-border" /></div>
-          <div className="md:col-span-2"><Button type="submit" disabled={saveOrg.isPending}>Guardar empresa</Button></div>
+          <div className="space-y-2"><Label>{t("core.settings.organization.companyName", "Company name")}</Label><Input {...orgForm.register("company_name")} placeholder="Acme Holdings" className="bg-muted border-border" /></div>
+          <div className="space-y-2"><Label>{t("core.settings.organization.website", "Website")}</Label><Input {...orgForm.register("website")} placeholder="https://acme.com" className="bg-muted border-border" /></div>
+          <div className="space-y-2"><Label>{t("core.settings.organization.country", "Country")}</Label><Input {...orgForm.register("country")} placeholder="Costa Rica" className="bg-muted border-border" /></div>
+          <div className="space-y-2"><Label>{t("core.settings.organization.currency", "Currency")}</Label><Input {...orgForm.register("currency")} placeholder="USD" className="bg-muted border-border" /></div>
+          <div className="space-y-2"><Label>{t("core.settings.organization.timezone", "Timezone")}</Label><Input {...orgForm.register("timezone")} placeholder="America/Costa_Rica" className="bg-muted border-border" /></div>
+          <div className="space-y-2"><Label>{t("core.settings.organization.incoterm", "Default incoterm")}</Label><Input {...orgForm.register("default_incoterm")} placeholder="FOB" className="bg-muted border-border" /></div>
+          <div className="space-y-2"><Label>{t("core.settings.organization.notificationEmail", "Notification email")}</Label><Input {...orgForm.register("notification_email")} placeholder="ops@acme.com" className="bg-muted border-border" /></div>
+          <div className="md:col-span-2"><Label>{t("core.settings.organization.notes", "Procurement notes")}</Label><Input {...orgForm.register("procurement_notes")} placeholder={t("core.settings.organization.notesPlaceholder", "Preferred payment terms, supplier rules...")} className="bg-muted border-border" /></div>
+          <div className="md:col-span-2"><Button type="submit" disabled={saveOrg.isPending}>{t("core.settings.organization.save", "Save company")}</Button></div>
         </form>
       );
     }
@@ -109,9 +113,9 @@ export default function SettingsPage() {
       return (
         <div className="space-y-6">
           <form onSubmit={inviteForm.handleSubmit((v) => invite.mutate(v))} className="grid max-w-xl gap-3 md:grid-cols-2">
-            <div className="space-y-2"><Label>Correo</Label><Input {...inviteForm.register("email")} className="bg-muted border-border" /></div>
-            <div className="space-y-2"><Label>Rol</Label><Input {...inviteForm.register("role")} className="bg-muted border-border" /></div>
-            <div className="md:col-span-2"><Button type="submit" disabled={invite.isPending}>Invitar miembro</Button></div>
+            <div className="space-y-2"><Label>{t("core.field.email", "Email")}</Label><Input {...inviteForm.register("email")} className="bg-muted border-border" /></div>
+            <div className="space-y-2"><Label>{t("core.settings.team.role", "Role")}</Label><Input {...inviteForm.register("role")} className="bg-muted border-border" /></div>
+            <div className="md:col-span-2"><Button type="submit" disabled={invite.isPending}>{t("core.settings.team.invite", "Invite member")}</Button></div>
           </form>
           <div className="text-xs text-muted-foreground">{inviteList.map((i: { id: string; email: string; status: string }) => <div key={i.id}>{i.email} · {i.status}</div>)}</div>
           <div>
@@ -120,27 +124,41 @@ export default function SettingsPage() {
                 <span>{m.email || m.user_id}</span>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground">{m.role}</span>
-                  <Button size="sm" variant="secondary" onClick={() => updateRole.mutate({ id: m.user_id, role: "viewer" })}>Solo ver</Button>
-                  <Button size="sm" variant="secondary" onClick={() => updateRole.mutate({ id: m.user_id, role: "member" })}>Miembro</Button>
-                  <Button size="sm" variant="destructive" onClick={() => removeMember.mutate(m.user_id)}>Quitar</Button>
+                  <Button size="sm" variant="secondary" onClick={() => updateRole.mutate({ id: m.user_id, role: "viewer" })}>{t("core.settings.team.viewer", "View only")}</Button>
+                  <Button size="sm" variant="secondary" onClick={() => updateRole.mutate({ id: m.user_id, role: "member" })}>{t("core.settings.team.member", "Member")}</Button>
+                  <Button size="sm" variant="destructive" onClick={() => removeMember.mutate(m.user_id)}>{t("core.settings.team.remove", "Remove")}</Button>
                 </div>
               </div>
             ))}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); const t = (e.currentTarget.elements.namedItem("token") as HTMLInputElement)?.value; if (t) acceptInvite.mutate(t); }} className="flex max-w-md gap-2">
-            <Input name="token" placeholder="Código de invitación" className="bg-muted border-border" />
-            <Button type="submit">Aceptar</Button>
+            <Input name="token" placeholder={t("core.settings.team.inviteCode", "Invitation code")} className="bg-muted border-border" />
+            <Button type="submit">{t("core.settings.team.accept", "Accept")}</Button>
           </form>
+        </div>
+      );
+    }
+    if (id === "language") {
+      return (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">{t("core.settings.language.description", "Choose your language. Changes apply immediately.")}</p>
+          <div className="flex gap-2">
+            {LANGUAGES.map(({ code, short, label }) => (
+              <Button key={code} type="button" variant={lang === code ? "default" : "secondary"} aria-label={label} className={cn(lang === code && "ring-2 ring-foreground/20")} onClick={() => setLang(code)}>
+                {short}
+              </Button>
+            ))}
+          </div>
         </div>
       );
     }
     return (
       <form onSubmit={policyForm.handleSubmit((v) => savePolicy.mutate(v))} className="grid max-w-2xl gap-3 md:grid-cols-2">
-        <div className="space-y-2"><Label>Presupuesto mensual (USD)</Label><Input type="number" {...policyForm.register("monthly_budget_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
-        <div className="space-y-2"><Label>Límite diario (USD)</Label><Input type="number" {...policyForm.register("daily_limit_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
-        <div className="space-y-2"><Label>Máximo por pago (USD)</Label><Input type="number" {...policyForm.register("max_transaction_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
-        <div className="space-y-2"><Label>Monto desde el cual se pide aprobación (USD)</Label><Input type="number" {...policyForm.register("approval_threshold_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
-        <div className="md:col-span-2"><Button type="submit" disabled={savePolicy.isPending}>Guardar política</Button></div>
+        <div className="space-y-2"><Label>{t("core.settings.finance.monthlyBudget", "Monthly budget (USD)")}</Label><Input type="number" {...policyForm.register("monthly_budget_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
+        <div className="space-y-2"><Label>{t("core.settings.finance.dailyLimit", "Daily limit (USD)")}</Label><Input type="number" {...policyForm.register("daily_limit_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
+        <div className="space-y-2"><Label>{t("core.settings.finance.maxTransaction", "Maximum per payment (USD)")}</Label><Input type="number" {...policyForm.register("max_transaction_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
+        <div className="space-y-2"><Label>{t("core.settings.finance.approvalThreshold", "Amount requiring approval (USD)")}</Label><Input type="number" {...policyForm.register("approval_threshold_usd", { valueAsNumber: true })} className="bg-muted border-border" /></div>
+        <div className="md:col-span-2"><Button type="submit" disabled={savePolicy.isPending}>{t("core.settings.finance.save", "Save policy")}</Button></div>
       </form>
     );
   }
@@ -148,8 +166,8 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight">Ajustes</h1>
-        <p className="text-muted-foreground">Tu espacio de trabajo, equipo, seguridad y preferencias.</p>
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight">{t("core.settings.title", "Settings")}</h1>
+        <p className="text-muted-foreground">{t("core.settings.subtitle", "Your workspace, team, security and preferences.")}</p>
       </div>
       <div className="space-y-3">
         {sections.map((s) => {

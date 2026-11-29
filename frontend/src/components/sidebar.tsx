@@ -6,8 +6,9 @@ import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, Moon, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SECTIONS, sectionFor } from "@/lib/sections";
+import { sectionFor, useSections } from "@/lib/sections";
 import { usePendingApprovals } from "@/components/section-tabs";
+import { useLang } from "@/components/providers/language-provider";
 import UserCard from "@/components/user-card";
 
 // next.config.ts uses basePath "/app"; a plain <img> does not add it automatically
@@ -17,21 +18,24 @@ export const LOGO = "/app/assets/mako-logo.png";
 function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNavigate?: () => void; onClose?: () => void }) {
   const path = usePathname();
   const { theme, setTheme } = useTheme();
+  const { t } = useLang();
+  const sections = useSections();
   // the theme is only known in the browser; render the icon after mount to avoid a hydration mismatch
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
-  const current = sectionFor(path);
+  const currentKey = sectionFor(path)?.key;
+  const current = sections.find((s) => s.key === currentKey);
   const pending = usePendingApprovals();
 
   return (
     <div className={cn("flex h-full flex-col overflow-hidden", collapsed ? "p-3" : "p-4")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
-        <Link href="/new-task" onClick={onNavigate} className="flex items-center gap-2" aria-label="Inicio de MAKO">
+        <Link href="/new-task" onClick={onNavigate} className="flex items-center gap-2" aria-label={t("shell.nav.makoHome", "MAKO home")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={LOGO} alt="MAKO" className={cn("w-auto invert transition-all dark:invert-0", collapsed ? "h-7" : "h-8")} />
           {!collapsed && <span className="text-lg font-semibold tracking-tight">MAKO</span>}
         </Link>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="Cerrar menú" className="rounded-lg p-2 text-muted-foreground hover:bg-foreground/10 hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label={t("shell.nav.closeMenu", "Close menu")} className="rounded-lg p-2 text-muted-foreground hover:bg-foreground/10 hover:text-foreground">
             <X size={18} />
           </button>
         )}
@@ -44,7 +48,7 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
       )}
 
       <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
-        {SECTIONS.map((s) => {
+        {sections.map((s) => {
           const Icon = s.icon;
           const active = current?.key === s.key;
           return (
@@ -75,7 +79,7 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           className="rounded-md border border-border p-2 text-foreground hover:bg-accent"
-          aria-label="Cambiar tema"
+          aria-label={t("shell.nav.toggleTheme", "Change theme")}
         >
           {!mounted ? <Sun size={14} className="opacity-0" /> : theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </button>
@@ -86,6 +90,7 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
 
 /** Desktop menu (md and up): collapsible rail with a handle on its edge. */
 export default function Sidebar({ collapsed, onToggleCollapsed }: { collapsed: boolean; onToggleCollapsed: () => void }) {
+  const { t } = useLang();
   // Ctrl/Cmd + B toggles the menu
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -103,8 +108,8 @@ export default function Sidebar({ collapsed, onToggleCollapsed }: { collapsed: b
       <button
         type="button"
         onClick={onToggleCollapsed}
-        title={collapsed ? "Expandir menú (Ctrl+B)" : "Contraer menú (Ctrl+B)"}
-        aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
+        title={collapsed ? t("shell.nav.expandMenuTitle", "Expand menu (Ctrl+B)") : t("shell.nav.collapseMenuTitle", "Collapse menu (Ctrl+B)")}
+        aria-label={collapsed ? t("shell.nav.expandMenu", "Expand menu") : t("shell.nav.collapseMenu", "Collapse menu")}
         aria-expanded={!collapsed}
         className="group absolute -right-4 top-8 z-50 flex h-8 w-8 items-center justify-center rounded-full border-2 border-border bg-background text-foreground shadow-lg shadow-foreground/10 transition-all duration-200 hover:scale-110 hover:bg-foreground hover:text-background active:scale-95"
       >
@@ -119,6 +124,7 @@ export default function Sidebar({ collapsed, onToggleCollapsed }: { collapsed: b
 
 /** Mobile menu (below md): slides in from the left over the page. */
 export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useLang();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -132,7 +138,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
         <div className="fixed inset-0 z-50 md:hidden">
           <motion.button
             type="button"
-            aria-label="Cerrar menú"
+            aria-label={t("shell.nav.closeMenu", "Close menu")}
             onClick={onClose}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}

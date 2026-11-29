@@ -1,4 +1,5 @@
 import axios from "axios";
+import { dictionaries, isLang, type Lang } from "@/lib/i18n";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -26,23 +27,27 @@ export function getToken() {
 }
 
 const BACKEND_ERRORS: Record<string, string> = {
-  "Invalid credentials": "Correo o contraseña incorrectos.",
-  "Email already registered": "Ese correo ya tiene una cuenta. Inicia sesión.",
-  "Invalid Google credential": "No pudimos verificar tu cuenta de Google. Inténtalo de nuevo.",
-  "Google email not verified": "Tu correo de Google no está verificado.",
-  "Google login not configured": "El inicio con Google todavía no está activado.",
-  "Account disabled": "Esta cuenta está desactivada.",
-  "Missing bearer token": "Tu sesión venció. Inicia sesión de nuevo.",
-  "Invalid token": "Tu sesión venció. Inicia sesión de nuevo.",
-  "Insufficient role": "No tienes permiso para hacer esto.",
-  "exceeds max transaction": "El monto supera el máximo permitido por transacción.",
-  "exceeds daily limit": "El monto supera el límite diario.",
-  "exceeds monthly budget": "El monto supera el presupuesto mensual.",
+  "Invalid credentials": "core.error.invalidCredentials",
+  "Email already registered": "core.error.emailRegistered",
+  "Invalid Google credential": "core.error.invalidGoogle",
+  "Google email not verified": "core.error.googleEmailUnverified",
+  "Google login not configured": "core.error.googleNotConfigured",
+  "Account disabled": "core.error.accountDisabled",
+  "Missing bearer token": "core.error.sessionExpired",
+  "Invalid token": "core.error.sessionExpired",
+  "Insufficient role": "core.error.insufficientRole",
+  "exceeds max transaction": "core.error.maxTransaction",
+  "exceeds daily limit": "core.error.dailyLimit",
+  "exceeds monthly budget": "core.error.monthlyBudget",
 };
 
-/** Mensaje en español para un error de axios, con respaldo si no lo conocemos. */
+/** Error message in the active language for an axios error, with a fallback if it is unknown. */
 export function errorText(err: unknown, fallback: string): string {
   const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-  if (typeof detail === "string") return BACKEND_ERRORS[detail] ?? fallback;
-  return fallback;
+  if (typeof detail !== "string") return fallback;
+  const key = BACKEND_ERRORS[detail];
+  if (!key) return fallback;
+  const saved = typeof window !== "undefined" ? localStorage.getItem("mako_lang") : null;
+  const lang: Lang = isLang(saved) ? saved : "en";
+  return dictionaries[lang][key] ?? fallback;
 }

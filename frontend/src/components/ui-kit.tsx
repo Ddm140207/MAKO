@@ -3,9 +3,21 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type Variants } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
+import { useLang } from "@/components/providers/language-provider";
+import { isLang, translate } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+type Translate = (key: string, fallback?: string) => string;
+
+/** Plain helpers cannot use hooks; read the language set by LanguageProvider instead. */
+function resolveTranslate(t?: Translate): Translate {
+  if (t) return t;
+  if (typeof document === "undefined") return (_key, fallback) => fallback ?? "";
+  const lang = document.documentElement.lang;
+  return (key, fallback) => translate(isLang(lang) ? lang : "en", key, fallback);
+}
 
 /** Page title + one-line help + optional action on the right. */
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
@@ -38,25 +50,6 @@ export function Panel({ title, hint, action, children, className }: { title?: st
   );
 }
 
-const STATUS: Record<string, { label: string; tone: "ok" | "warn" | "bad" | "idle" | "live" }> = {
-  pending: { label: "En espera", tone: "idle" },
-  queued: { label: "En espera", tone: "idle" },
-  running: { label: "Trabajando", tone: "live" },
-  in_progress: { label: "Trabajando", tone: "live" },
-  planning: { label: "Planeando", tone: "live" },
-  completed: { label: "Listo", tone: "ok" },
-  done: { label: "Listo", tone: "ok" },
-  approved: { label: "Aprobado", tone: "ok" },
-  verified: { label: "Verificado", tone: "ok" },
-  funded: { label: "Retenido", tone: "warn" },
-  submitted: { label: "Enviado", tone: "live" },
-  released: { label: "Liberado", tone: "ok" },
-  approval_required: { label: "Por aprobar", tone: "warn" },
-  failed: { label: "Falló", tone: "bad" },
-  rejected: { label: "Rechazado", tone: "bad" },
-  cancelled: { label: "Cancelado", tone: "idle" },
-};
-
 const TONE: Record<string, string> = {
   ok: "bg-foreground text-background",
   warn: "border border-foreground/40 text-foreground",
@@ -67,6 +60,25 @@ const TONE: Record<string, string> = {
 
 /** Turns raw backend statuses into short words anyone understands. */
 export function StatusPill({ status }: { status: string }) {
+  const { t } = useLang();
+  const STATUS: Record<string, { label: string; tone: "ok" | "warn" | "bad" | "idle" | "live" }> = {
+    pending: { label: t("shell.status.pending", "Pending"), tone: "idle" },
+    queued: { label: t("shell.status.queued", "Queued"), tone: "idle" },
+    running: { label: t("shell.status.running", "Working"), tone: "live" },
+    in_progress: { label: t("shell.status.in_progress", "Working"), tone: "live" },
+    planning: { label: t("shell.status.planning", "Planning"), tone: "live" },
+    completed: { label: t("shell.status.completed", "Done"), tone: "ok" },
+    done: { label: t("shell.status.done", "Done"), tone: "ok" },
+    approved: { label: t("shell.status.approved", "Approved"), tone: "ok" },
+    verified: { label: t("shell.status.verified", "Verified"), tone: "ok" },
+    funded: { label: t("shell.status.funded", "Held"), tone: "warn" },
+    submitted: { label: t("shell.status.submitted", "Submitted"), tone: "live" },
+    released: { label: t("shell.status.released", "Released"), tone: "ok" },
+    approval_required: { label: t("shell.status.approval_required", "Awaiting approval"), tone: "warn" },
+    failed: { label: t("shell.status.failed", "Failed"), tone: "bad" },
+    rejected: { label: t("shell.status.rejected", "Rejected"), tone: "bad" },
+    cancelled: { label: t("shell.status.cancelled", "Cancelled"), tone: "idle" },
+  };
   const s = STATUS[status] ?? { label: status.replace(/_/g, " "), tone: "idle" as const };
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium capitalize", TONE[s.tone])}>
@@ -131,29 +143,30 @@ export function shortAddress(a: string) {
   return a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-6)}` : a;
 }
 
-export function timeAgo(iso?: string) {
+export function timeAgo(iso?: string, translator?: Translate) {
+  const t = resolveTranslate(translator);
   if (!iso) return "";
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "justo ahora";
-  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
-  return `hace ${Math.floor(s / 86400)} d`;
+  if (s < 60) return t("shell.time.justNow", "Just now");
+  if (s < 3600) return t("shell.time.minutesAgo", "{n} min ago").replace("{n}", String(Math.floor(s / 60)));
+  if (s < 86400) return t("shell.time.hoursAgo", "{n} h ago").replace("{n}", String(Math.floor(s / 3600)));
+  return t("shell.time.daysAgo", "{n} d ago").replace("{n}", String(Math.floor(s / 86400)));
 }
 
-/** Nombre legible del agente a partir del rol del backend. */
-const AGENTS: Record<string, string> = {
-  chief: "Agente principal",
-  research: "Agente de investigación",
-  sourcing: "Agente de abastecimiento",
-  negotiation: "Agente de negociación",
-  compliance: "Agente de cumplimiento",
-  logistics: "Agente de logística",
-  settlement: "Agente de pagos",
-  risk: "Agente de riesgos",
-};
-
-export function agentName(a?: string | null) {
+/** Readable agent name derived from the backend role. */
+export function agentName(a?: string | null, translator?: Translate) {
   if (!a) return "MAKO";
+  const t = resolveTranslate(translator);
+  const AGENTS: Record<string, string> = {
+    chief: t("shell.agent.chief", "Lead agent"),
+    research: t("shell.agent.research", "Research agent"),
+    sourcing: t("shell.agent.sourcing", "Sourcing agent"),
+    negotiation: t("shell.agent.negotiation", "Negotiation agent"),
+    compliance: t("shell.agent.compliance", "Compliance agent"),
+    logistics: t("shell.agent.logistics", "Logistics agent"),
+    settlement: t("shell.agent.settlement", "Payments agent"),
+    risk: t("shell.agent.risk", "Risk agent"),
+  };
   const key = Object.keys(AGENTS).find((k) => a.toLowerCase().includes(k));
   return key ? AGENTS[key] : a;
 }
@@ -165,8 +178,9 @@ export function Sk({ className }: { className?: string }) {
 
 /** Loading placeholder for a list of rows (tasks, calls, activity...). */
 export function SkeletonRows({ n = 4 }: { n?: number }) {
+  const { t } = useLang();
   return (
-    <div className="liquid-glass divide-y divide-border overflow-hidden rounded-2xl" role="status" aria-label="Cargando">
+    <div className="liquid-glass divide-y divide-border overflow-hidden rounded-2xl" role="status" aria-label={t("shell.common.loading", "Loading")}>
       {Array.from({ length: n }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 px-5 py-4">
           <div className="flex-1 space-y-2">
@@ -182,8 +196,9 @@ export function SkeletonRows({ n = 4 }: { n?: number }) {
 
 /** Loading placeholder for a grid of cards. */
 export function SkeletonCards({ n = 4, cols = "md:grid-cols-2" }: { n?: number; cols?: string }) {
+  const { t } = useLang();
   return (
-    <div className={cn("grid gap-3", cols)} role="status" aria-label="Cargando">
+    <div className={cn("grid gap-3", cols)} role="status" aria-label={t("shell.common.loading", "Loading")}>
       {Array.from({ length: n }).map((_, i) => (
         <div key={i} className="liquid-glass space-y-5 rounded-2xl p-5">
           <div className="flex items-center gap-3">

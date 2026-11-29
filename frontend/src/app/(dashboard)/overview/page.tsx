@@ -9,10 +9,12 @@ import { usePendingApprovals } from "@/components/section-tabs";
 import { CountUp, Sk, SkeletonRows, StatusPill } from "@/components/ui-kit";
 import { useMe } from "@/hooks/use-me";
 import type { Task, Operation } from "@/types";
+import { useLang } from "@/components/providers/language-provider";
 
 const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } } };
 
 export default function OverviewPage() {
+  const { t } = useLang();
   const ops = useQuery({ queryKey: ["operations"], queryFn: async () => (await api.get("/api/v1/operations")).data });
   const tasks = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data });
   const pending = usePendingApprovals();
@@ -26,16 +28,16 @@ export default function OverviewPage() {
 
 
   const stats = [
-    { label: "En curso", value: running, icon: Clock },
-    { label: "Listas", value: done, icon: CheckCircle2 },
-    { label: "Pedidos", value: opList.length, icon: ListChecks },
+    { label: t("shell.overview.stat.inProgress", "In progress"), value: running, icon: Clock },
+    { label: t("shell.overview.stat.done", "Done"), value: done, icon: CheckCircle2 },
+    { label: t("shell.overview.stat.orders", "Orders"), value: opList.length, icon: ListChecks },
   ];
 
   return (
     <motion.div className="space-y-6" initial="hidden" animate="show" transition={{ staggerChildren: 0.08 }}>
       <motion.div variants={item}>
-        <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `Hola, ${firstName}` : "Resumen"}</h1>
-        <p className="text-muted-foreground">Esto es lo que está pasando con tu negocio.</p>
+        <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `${t("shell.overview.greeting", "Hello")}, ${firstName}` : t("shell.overview.title", "Overview")}</h1>
+        <p className="text-muted-foreground">{t("shell.overview.subtitle", "Here's what's happening with your business.")}</p>
       </motion.div>
 
       {/* The one thing that needs a human */}
@@ -45,14 +47,14 @@ export default function OverviewPage() {
           className="liquid-glass group flex items-center justify-between gap-4 rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5"
         >
           <div>
-            <p className="text-sm text-muted-foreground">Esperando tu respuesta</p>
+            <p className="text-sm text-muted-foreground">{t("shell.overview.awaitingResponse", "Awaiting your response")}</p>
             <p className="mt-1 text-xl font-semibold">
-              {pending > 0 ? `${pending} ${pending === 1 ? "decisión espera" : "decisiones esperan"} tu aprobación` : "No hay nada pendiente por ahora"}
+              {pending > 0 ? `${pending} ${pending === 1 ? t("shell.overview.decisionWaitingOne", "decision is waiting for your approval") : t("shell.overview.decisionWaitingMany", "decisions are waiting for your approval")}` : t("shell.overview.nothingPending", "Nothing pending right now")}
             </p>
           </div>
           {pending > 0 && (
             <span className="flex items-center gap-2 text-sm font-medium">
-              Revisar <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              {t("shell.overview.review", "Review")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>
           )}
         </Link>
@@ -73,7 +75,7 @@ export default function OverviewPage() {
       </div>
 
       <motion.div variants={item} className="liquid-glass rounded-2xl p-5">
-        <h2 className="mb-4 text-sm font-medium">Últimos pedidos</h2>
+        <h2 className="mb-4 text-sm font-medium">{t("shell.overview.recentOrders", "Recent orders")}</h2>
         {ops.isLoading && <SkeletonRows n={3} />}
         <div className="space-y-1">
           {opList.slice(0, 6).map((o) => (
@@ -84,9 +86,9 @@ export default function OverviewPage() {
           ))}
           {!ops.isLoading && opList.length === 0 && (
             <p className="py-2 text-sm text-muted-foreground">
-              Aún no hay pedidos.{" "}
+              {t("shell.overview.noOrders", "No orders yet.")}{" "}
               <Link href="/new-task" className="font-medium text-foreground underline-offset-4 hover:underline">
-                Pídele algo a MAKO
+                {t("shell.overview.askMako", "Ask MAKO for something")}
               </Link>
             </p>
           )}

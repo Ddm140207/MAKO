@@ -7,15 +7,9 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Item, PageHeader, SkeletonRows, Stagger, StatusPill, agentName } from "@/components/ui-kit";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types";
+import { useLang } from "@/components/providers/language-provider";
 
-const FILTERS = [
-  { key: "all", label: "Todas" },
-  { key: "active", label: "En curso" },
-  { key: "done", label: "Listas" },
-  { key: "problem", label: "Con problemas" },
-] as const;
-
-type Filter = (typeof FILTERS)[number]["key"];
+type Filter = "all" | "active" | "done" | "problem";
 const matches = (t: Task, f: Filter) =>
   f === "all" ||
   (f === "active" && ["pending", "running", "queued", "approval_required"].includes(t.status)) ||
@@ -23,11 +17,19 @@ const matches = (t: Task, f: Filter) =>
   (f === "problem" && ["failed", "cancelled"].includes(t.status));
 
 export default function TasksPage() {
+  const { t } = useLang();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<Filter>("all");
   const { data, isLoading } = useQuery({ queryKey: ["tasks"], queryFn: async () => (await api.get("/api/v1/tasks")).data, refetchInterval: 5000 });
   const tasks: Task[] = Array.isArray(data) ? data : [];
   const shown = tasks.filter((t) => matches(t, filter));
+
+  const FILTERS: ReadonlyArray<{ key: Filter; label: string }> = [
+    { key: "all", label: t("shell.tasks.filter.all", "All") },
+    { key: "active", label: t("shell.tasks.filter.active", "In progress") },
+    { key: "done", label: t("shell.tasks.filter.done", "Done") },
+    { key: "problem", label: t("shell.tasks.filter.problem", "With issues") },
+  ];
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["tasks"] });
   const retry = useMutation({ mutationFn: async (id: string) => api.post(`/api/v1/tasks/${id}/retry`), onSuccess: refresh });
@@ -36,7 +38,7 @@ export default function TasksPage() {
   return (
     <Stagger className="space-y-6">
       <Item>
-        <PageHeader title="Tareas" subtitle="Los pasos en los que MAKO está trabajando, uno por uno." />
+        <PageHeader title={t("shell.tasks.title", "Tasks")} subtitle={t("shell.tasks.subtitle", "The steps MAKO is working on, one by one.")} />
       </Item>
 
       <Item className="flex flex-wrap gap-2">
@@ -57,26 +59,32 @@ export default function TasksPage() {
         <SkeletonRows n={5} />
       ) : shown.length === 0 ? (
         <Item>
-          <EmptyState icon={ListChecks} title={tasks.length ? "No hay nada aquí" : "Aún no hay tareas"} text={tasks.length ? "Prueba con otro filtro." : "Pídele algo a MAKO y sus pasos aparecerán aquí."} href={tasks.length ? undefined : "/new-task"} cta="Hacer una solicitud" />
+          <EmptyState
+            icon={ListChecks}
+            title={tasks.length ? t("shell.tasks.empty.filtered.title", "Nothing here") : t("shell.tasks.empty.noTasks.title", "No tasks yet")}
+            text={tasks.length ? t("shell.tasks.empty.filtered.text", "Try another filter.") : t("shell.tasks.empty.noTasks.text", "Ask MAKO for something and its steps will appear here.")}
+            href={tasks.length ? undefined : "/new-task"}
+            cta={t("shell.tasks.cta", "Make a request")}
+          />
         </Item>
       ) : (
         <Item className="liquid-glass divide-y divide-border overflow-hidden rounded-2xl">
-          {shown.map((t) => (
-            <div key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-foreground/[0.03]">
+          {shown.map((task) => (
+            <div key={task.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-foreground/[0.03]">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{t.title}</p>
-                <p className="text-xs text-muted-foreground">{agentName(t.assigned_agent)}</p>
+                <p className="truncate font-medium">{task.title}</p>
+                <p className="text-xs text-muted-foreground">{agentName(task.assigned_agent)}</p>
               </div>
-              <StatusPill status={t.status} />
+              <StatusPill status={task.status} />
               <div className="flex gap-2">
-                {(t.status === "failed" || t.status === "cancelled") && (
-                  <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => retry.mutate(t.id)}>
-                    <RotateCcw className="h-3.5 w-3.5" /> Reintentar
+                {(task.status === "failed" || task.status === "cancelled") && (
+                  <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => retry.mutate(task.id)}>
+                    <RotateCcw className="h-3.5 w-3.5" /> {t("shell.tasks.retry", "Retry")}
                   </Button>
                 )}
-                {!["completed", "cancelled", "failed"].includes(t.status) && (
-                  <Button size="sm" variant="ghost" className="gap-1.5 text-muted-foreground" onClick={() => cancel.mutate(t.id)}>
-                    <X className="h-3.5 w-3.5" /> Detener
+                {!["completed", "cancelled", "failed"].includes(task.status) && (
+                  <Button size="sm" variant="ghost" className="gap-1.5 text-muted-foreground" onClick={() => cancel.mutate(task.id)}>
+                    <X className="h-3.5 w-3.5" /> {t("shell.tasks.stop", "Stop")}
                   </Button>
                 )}
               </div>

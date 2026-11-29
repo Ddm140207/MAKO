@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, CheckCheck } from "lucide-react";
 import { api } from "@/lib/api";
+import { useLang } from "@/components/providers/language-provider";
 import { cn } from "@/lib/utils";
 
 type NotificationRow = { id: string; kind: string; title: string; body: string; read: boolean; created_at: string };
@@ -13,6 +14,7 @@ const urgentKinds = new Set(["approval", "financial", "error", "failed"]);
 
 export default function NotificationBell() {
   const qc = useQueryClient();
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const { data } = useQuery({
     queryKey: ["notifications"],
@@ -39,7 +41,7 @@ export default function NotificationBell() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="relative rounded-lg border border-border bg-card p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground"
-        aria-label="Notificaciones"
+        aria-label={t("shell.notifications.title", "Notifications")}
       >
         <Bell size={17} />
         {unread.length > 0 && (
@@ -60,15 +62,15 @@ export default function NotificationBell() {
             className="absolute right-0 top-12 z-50 w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-card shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <div className="text-sm font-medium">Notificaciones</div>
+              <div className="text-sm font-medium">{t("shell.notifications.title", "Notifications")}</div>
               {unread.length > 0 && (
                 <button type="button" onClick={markAll} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                  <CheckCheck size={13} /> Marcar todas como leídas
+                  <CheckCheck size={13} /> {t("shell.notifications.markAllRead", "Mark all as read")}
                 </button>
               )}
             </div>
             <div className="max-h-[380px] overflow-y-auto">
-              {items.length === 0 && <div className="px-4 py-10 text-center text-sm text-muted-foreground">Estás al día.</div>}
+              {items.length === 0 && <div className="px-4 py-10 text-center text-sm text-muted-foreground">{t("shell.notifications.allCaughtUp", "You're all caught up.")}</div>}
               {items.slice(0, 12).map((n) => (
                 <button
                   key={n.id}
@@ -86,7 +88,7 @@ export default function NotificationBell() {
               ))}
             </div>
             <Link href="/notifications" onClick={() => setOpen(false)} className="block border-t border-border px-4 py-2.5 text-center text-xs text-muted-foreground hover:text-foreground">
-              Abrir centro de notificaciones
+              {t("shell.notifications.openCenter", "Open notification center")}
             </Link>
           </motion.div>
         )}

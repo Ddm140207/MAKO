@@ -7,20 +7,26 @@ import { z } from "zod";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, Building2, ExternalLink, Plus } from "lucide-react";
 import { api } from "@/lib/api";
+import { useLang } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EmptyState, Item, PageHeader, Panel, SkeletonCards, Stagger } from "@/components/ui-kit";
 import type { Supplier } from "@/types";
 
-const schema = z.object({
-  name: z.string().min(1, "Escribe un nombre"),
-  country: z.string().optional(),
-  website: z.string().optional(),
-});
-type FormValues = z.infer<typeof schema>;
+type FormValues = {
+  name: string;
+  country?: string;
+  website?: string;
+};
 
 export default function SuppliersPage() {
+  const { t } = useLang();
+  const schema = z.object({
+    name: z.string().min(1, t("trade.suppliers.nameRequired", "Enter a name")),
+    country: z.string().optional(),
+    website: z.string().optional(),
+  });
   const qc = useQueryClient();
   const [adding, setAdding] = useState(false);
   const { data, isLoading } = useQuery({ queryKey: ["suppliers"], queryFn: async () => (await api.get("/api/v1/suppliers")).data });
@@ -44,11 +50,11 @@ export default function SuppliersPage() {
     <Stagger className="space-y-6">
       <Item>
         <PageHeader
-          title="Proveedores"
-          subtitle="Las empresas a las que MAKO puede comprarles. Él las busca por ti, y tú puedes agregar las tuyas."
+          title={t("trade.suppliers.title", "Suppliers")}
+          subtitle={t("trade.suppliers.subtitle", "The companies MAKO can buy from. It finds them for you, and you can add your own.")}
           action={
             <Button className="gap-2" onClick={() => setAdding((v) => !v)}>
-              <Plus className="h-4 w-4" /> Agregar proveedor
+              <Plus className="h-4 w-4" /> {t("trade.suppliers.addSupplier", "Add supplier")}
             </Button>
           }
         />
@@ -57,24 +63,24 @@ export default function SuppliersPage() {
       <AnimatePresence initial={false}>
         {adding && (
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-            <Panel title="Nuevo proveedor">
+            <Panel title={t("trade.suppliers.newSupplier", "New supplier")}>
               <form onSubmit={form.handleSubmit((v) => create.mutate(v))} className="grid gap-4 sm:grid-cols-3" noValidate>
                 <div className="space-y-1.5">
-                  <Label>Nombre de la empresa</Label>
+                  <Label>{t("trade.suppliers.companyName", "Company name")}</Label>
                   <Input placeholder="Sunpower Ltd." className="h-10" {...form.register("name")} />
                   {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>País</Label>
+                  <Label>{t("trade.suppliers.country", "Country")}</Label>
                   <Input placeholder="Vietnam" className="h-10" {...form.register("country")} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Sitio web</Label>
+                  <Label>{t("trade.suppliers.website", "Website")}</Label>
                   <Input placeholder="sunpower.com" className="h-10" {...form.register("website")} />
                 </div>
                 <div className="flex gap-2 sm:col-span-3">
-                  <Button type="submit" disabled={create.isPending}>Guardar</Button>
-                  <Button type="button" variant="ghost" onClick={() => setAdding(false)}>Cancelar</Button>
+                  <Button type="submit" disabled={create.isPending}>{t("trade.suppliers.save", "Save")}</Button>
+                  <Button type="button" variant="ghost" onClick={() => setAdding(false)}>{t("trade.suppliers.cancel", "Cancel")}</Button>
                 </div>
               </form>
             </Panel>
@@ -86,7 +92,7 @@ export default function SuppliersPage() {
         <SkeletonCards n={6} cols="md:grid-cols-2 xl:grid-cols-3" />
       ) : suppliers.length === 0 ? (
         <Item>
-          <EmptyState icon={Building2} title="Aún no hay proveedores" text="Pídele a MAKO que busque proveedores para lo que necesitas, o agrega uno tú mismo." href="/new-task" cta="Hacer una solicitud" />
+          <EmptyState icon={Building2} title={t("trade.suppliers.emptyTitle", "No suppliers yet")} text={t("trade.suppliers.emptyText", "Ask MAKO to find suppliers for what you need, or add one yourself.")} href="/new-task" cta={t("trade.suppliers.emptyCta", "Make a request")} />
         </Item>
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -99,9 +105,9 @@ export default function SuppliersPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{s.name}</p>
-                    <p className="truncate text-sm text-muted-foreground">{s.country || "País sin indicar"}</p>
+                    <p className="truncate text-sm text-muted-foreground">{s.country || t("trade.suppliers.countryUnspecified", "Country not specified")}</p>
                   </div>
-                  {s.verified && <BadgeCheck className="ml-auto h-5 w-5 shrink-0" aria-label="Verificado" />}
+                  {s.verified && <BadgeCheck className="ml-auto h-5 w-5 shrink-0" aria-label={t("trade.suppliers.verified", "Verified")} />}
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-2">
                   {s.website ? (
@@ -118,7 +124,7 @@ export default function SuppliersPage() {
                   )}
                   {!s.verified && (
                     <Button size="sm" variant="secondary" onClick={() => verify.mutate(s.id)} disabled={verify.isPending}>
-                      Marcar como verificado
+                      {t("trade.suppliers.markVerified", "Mark as verified")}
                     </Button>
                   )}
                 </div>
