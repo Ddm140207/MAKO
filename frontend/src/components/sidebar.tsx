@@ -23,7 +23,7 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
   const pending = usePendingApprovals();
 
   return (
-    <div className={cn("flex h-full flex-col overflow-y-auto overflow-x-hidden", collapsed ? "p-3" : "p-4")}>
+    <div className={cn("flex h-full flex-col overflow-hidden", collapsed ? "p-3" : "p-4")}>
       <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
         <Link href="/new-task" onClick={onNavigate} className="flex items-center gap-2" aria-label="Inicio de MAKO">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -37,7 +37,13 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
         )}
       </div>
 
-      <nav className="mt-8 flex flex-col gap-1">
+      {!collapsed && (
+        <div className="mt-4">
+          <UserCard collapsed={collapsed} />
+        </div>
+      )}
+
+      <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
         {SECTIONS.map((s) => {
           const Icon = s.icon;
           const active = current?.key === s.key;
@@ -64,8 +70,7 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
         })}
       </nav>
 
-      <div className={cn("mt-auto flex items-center gap-4 pt-6", collapsed ? "flex-col" : "justify-between")}>
-        <UserCard collapsed={collapsed} />
+      <div className={cn("mt-auto flex items-center pt-6", collapsed ? "justify-center" : "justify-end")}>
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

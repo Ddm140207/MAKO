@@ -24,6 +24,10 @@ export default function TreasuryPage() {
   const qc = useQueryClient();
   const [addingWallet, setAddingWallet] = useState(false);
   const [checked, setChecked] = useState<{ usdc?: number; error?: string } | null>(null);
+  const [networkMode, setNetworkMode] = useState<"test" | "real">(() => {
+    if (typeof window === "undefined") return "test";
+    return (localStorage.getItem("mako_network_mode") as "test" | "real") || "test";
+  });
 
   const { data: status } = useQuery({ queryKey: ["sol-status"], queryFn: async () => (await api.get("/api/v1/treasury/status")).data });
   const { data: wallets, isLoading: loadingWallets } = useQuery({ queryKey: ["wallets"], queryFn: async () => (await api.get("/api/v1/treasury/wallets")).data });
@@ -33,8 +37,8 @@ export default function TreasuryPage() {
   const walletList: Wallet[] = Array.isArray(wallets) ? wallets : [];
   const txList: Transaction[] = Array.isArray(txs) ? txs : [];
   const escrowList: Escrow[] = Array.isArray(escrows) ? escrows : [];
-  const total = walletList.reduce((sum, w) => sum + (w.usdc ?? 0), 0);
-  const testNet = String(status?.rpc_url ?? "").includes("devnet");
+  const total = networkMode === "test" ? 1000 : walletList.reduce((sum, w) => sum + (w.usdc ?? 0), 0);
+
   const canPay = Boolean(status?.signer_configured);
 
   const walletForm = useForm<z.infer<typeof walletSchema>>({ resolver: zodResolver(walletSchema), defaultValues: { label: "", address: "" } });
@@ -85,10 +89,33 @@ export default function TreasuryPage() {
             </div>
             <div>
               <div className="text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">
-                {loadingWallets ? <Sk className="inline-block h-12 w-48 align-middle" /> : <CountUp value={total} decimals={2} />} <span className="text-2xl text-muted-foreground">USDC</span>
+                {loadingWallets ? <Sk className="inline-block h-12 w-48 align-middle" /> : total.toFixed(2)} <span className="text-2xl text-muted-foreground">USDC</span>
               </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {testNet ? "Red de prueba: es dinero de práctica, no fondos reales." : "Red real."}
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setNetworkMode("test"); localStorage.setItem("mako_network_mode", "test"); }}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${networkMode === "test" ? "bg-foreground text-background" : "border border-border text-muted-foreground hover:text-foreground"}`}
+                >
+                  Red de prueba
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (networkMode !== "real") {
+                      const ok = window.confirm("Cambiar a Red real desconectará la billetera de prueba y los datos de demo. Como esta es una cuenta demo pública, no se permite conectar una wallet real por seguridad. ¿Continuar?");
+                      if (!ok) return;
+                    }
+                    setNetworkMode("real");
+                    localStorage.setItem("mako_network_mode", "real");
+                  }}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${networkMode === "real" ? "bg-foreground text-background" : "border border-border text-muted-foreground hover:text-foreground"}`}
+                >
+                  Red real
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {networkMode === "test" ? "Dinero de práctica, no fondos reales." : "Fondos reales de Solana."}
               </p>
             </div>
           </div>
@@ -115,13 +142,15 @@ export default function TreasuryPage() {
         <Panel
           title="Billeteras"
           action={
-            <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => setAddingWallet((v) => !v)}>
-              <Plus className="h-3.5 w-3.5" /> Agregar billetera
-            </Button>
+            networkMode === "test" ? (
+              <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => setAddingWallet((v) => !v)}>
+                <Plus className="h-3.5 w-3.5" /> Agregar billetera
+              </Button>
+            ) : null
           }
         >
           <AnimatePresence initial={false}>
-            {addingWallet && (
+            {addingWallet && networkMode === "test" && (
               <motion.form
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
@@ -144,10 +173,24 @@ export default function TreasuryPage() {
               </motion.form>
             )}
           </AnimatePresence>
-          {loadingWallets ? (
+          {networkMode === "test" ? (
+            <div className="divide-y divide-border">
+              <div className="flex items-center justify-between gap-4 py-3">
+                <div>
+                  <p className="font-medium">Billetera de prueba</p>
+                  <p className="font-mono text-xs text-muted-foreground">Demo · 1000 USDC (práctica)</p>
+                </div>
+                <p className="tabular-nums">1000.00 <span className="text-sm text-muted-foreground">USDC</span></p>
+              </div>
+            </div>
+          ) : loadingWallets ? (
             <div className="space-y-3">
               <Sk className="h-12 w-full" />
               <Sk className="h-12 w-full" />
+            </div>
+          ) : networkMode === "real" ? (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
+              Esta es una cuenta demo pública. Por seguridad, no se permite conectar una wallet real. Crea una cuenta propia para usar fondos reales.
             </div>
           ) : walletList.length === 0 ? (
             <EmptyState icon={WalletIcon} title="Aún no hay billeteras" text="Agrega la billetera que MAKO debe vigilar para ver su saldo aquí." />

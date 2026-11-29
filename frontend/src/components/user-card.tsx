@@ -19,9 +19,11 @@ function initials(name: string, email: string) {
 
 /** Who is signed in, with a sign-out button. */
 export default function UserCard({ collapsed }: { collapsed: boolean }) {
+  console.log("UserCard mounted, collapsed:", collapsed);
   const router = useRouter();
   const qc = useQueryClient();
   const { name, email, isLoading } = useMe();
+  const showSkeleton = isLoading && !name && !email;
 
   function logout() {
     clearToken();
@@ -48,7 +50,7 @@ export default function UserCard({ collapsed }: { collapsed: boolean }) {
     <div className="liquid-glass flex items-center gap-3 rounded-2xl p-2.5">
       {avatar}
       <div className="min-w-0 flex-1 leading-tight">
-        {isLoading ? (
+        {showSkeleton ? (
           <div className="space-y-1.5">
             <Sk className="h-3.5 w-24" />
             <Sk className="h-3 w-32" />
