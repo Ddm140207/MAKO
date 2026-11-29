@@ -64,7 +64,7 @@ function MenuBody({ collapsed, onNavigate, onClose }: { collapsed: boolean; onNa
         })}
       </nav>
 
-      <div className={cn("mt-auto flex items-center gap-2 pt-6", collapsed ? "flex-col" : "justify-between")}>
+      <div className={cn("mt-auto flex items-center gap-4 pt-6", collapsed ? "flex-col" : "justify-between")}>
         <UserCard collapsed={collapsed} />
         <button
           type="button"
