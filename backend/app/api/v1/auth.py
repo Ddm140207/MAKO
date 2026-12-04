@@ -214,6 +214,12 @@ async def google_login(request: Request, req: GoogleLoginRequest, db: AsyncSessi
     token = create_access_token(str(user.id), extra={"org_id": org_id, "ws_id": ws_id, "role": (mem.role.value if mem else "viewer")})
     return TokenResponse(access_token=token)
 
+        user = User(email=email, full_name=name, hashed_password=hash_password(secrets.token_urlsafe(32)))
+        db.add(user)
+        await db.flush()
+        token = await create_org_for_user(db, user, f"{name}'s workspace")
+        return TokenResponse(access_token=token)
+    return TokenResponse(access_token=await _token_for_user(db, user))
 
 @router.get("/google/login")
 async def google_login_redirect():
